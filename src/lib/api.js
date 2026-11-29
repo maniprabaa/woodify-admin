@@ -1,0 +1,48 @@
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5050/api';
+const TOKEN_KEY = 'woodify-admin-token';
+
+export const auth = {
+  get token() {
+    return localStorage.getItem(TOKEN_KEY);
+  },
+  set(token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  },
+  clear() {
+    localStorage.removeItem(TOKEN_KEY);
+  },
+};
+
+export async function request(path, { method = 'GET', body, form } = {}) {
+  const headers = {};
+  if (auth.token) headers.Authorization = `Bearer ${auth.token}`;
+  if (body) headers['Content-Type'] = 'application/json';
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, { method, headers, body: form || (body ? JSON.stringify(body) : undefined) });
+  } catch {
+    throw new Error('Cannot reach the API. Is the backend running on port 5050?');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== '/auth/login') {
+    auth.clear();
+    window.dispatchEvent(new Event('auth:logout'));
+  }
+  if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
+  return data;
+}
+
+export const api = {
+  get: (p) => request(p),
+  post: (p, body) => request(p, { method: 'POST', body }),
+  put: (p, body) => request(p, { method: 'PUT', body }),
+  del: (p) => request(p, { method: 'DELETE' }),
+  upload: (file) => {
+    const form = new FormData();
+    form.append('image', file);
+    return request('/upload', { method: 'POST', form });
+  },
+};
+
+export const money = (n) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0);

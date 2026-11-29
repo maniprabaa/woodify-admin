@@ -1,0 +1,216 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ImagePlus, Loader2, Plus, Upload, X } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { api } from '../lib/api';
+import Img from './Img';
+
+function blank(fields) {
+  return Object.fromEntries(
+    fields.map((f) => [f.key, f.default ?? (f.type === 'checkbox' ? false : ['images', 'tags'].includes(f.type) ? [] : '')])
+  );
+}
+
+function fromDoc(fields, doc) {
+  const out = blank(fields);
+  for (const f of fields) {
+    let v = doc[f.key];
+    if (v === undefined || v === null) continue;
+    if (f.type === 'ref' && typeof v === 'object') v = v._id;
+    out[f.key] = v;
+  }
+  return out;
+}
+
+function toPayload(fields, values) {
+  const out = {};
+  for (const f of fields) {
+    let v = values[f.key];
+    if (f.type === 'number' || (f.type === 'select' && typeof f.options?.[0] === 'number')) v = v === '' || v === null ? null : Number(v);
+    out[f.key] = v;
+  }
+  return out;
+}
+
+function RefSelect({ field, value, onChange }) {
+  const [opts, setOpts] = useState([]);
+  useEffect(() => {
+    api.get(field.endpoint).then((d) => setOpts(d.items)).catch(() => {});
+  }, [field.endpoint]);
+  return (
+    <select required={field.required} value={value} onChange={(e) => onChange(e.target.value)} className="input">
+      <option value="">Select…</option>
+      {opts.map((o) => <option key={o._id} value={o._id}>{o.name || o.title}</option>)}
+    </select>
+  );
+}
+
+function ImageInput({ multiple, value, onChange }) {
+  const fileRef = useRef(null);
+  const [url, setUrl] = useState('');
+  const [busy, setBusy] = useState(false);
+  const list = multiple ? value || [] : value ? [value] : [];
+
+  const add = (u) => {
+    if (!u) return;
+    onChange(multiple ? [...list, u] : u);
+    setUrl('');
+  };
+  const removeAt = (i) => onChange(multiple ? list.filter((_, k) => k !== i) : '');
+
+  async function upload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    try {
+      const { url } = await api.upload(file);
+      add(url);
+      toast.success('Image uploaded');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBusy(false);
+      e.target.value = '';
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap gap-3">
+        <AnimatePresence>
+          {list.map((src, i) => (
+            <motion.div key={src + i} layout initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} className="group relative">
+              <Img src={src} className="h-20 w-20 rounded-xl object-cover ring-1 ring-walnut/10" />
+              <button type="button" onClick={() => removeAt(i)} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-red-500 text-white opacity-0 shadow transition group-hover:opacity-100" aria-label="Remove image">
+                <X size={12} />
+              </button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        {(multiple || !list.length) && (
+          <button type="button" onClick={() => fileRef.current?.click()} className="grid h-20 w-20 place-items-center rounded-xl border-2 border-dashed border-walnut/20 text-bark/50 transition hover:border-oak hover:text-oak">
+            {busy ? <Loader2 className="animate-spin" size={20} /> : <ImagePlus size={20} />}
+          </button>
+        )}
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={upload} />
+      <div className="mt-3 flex gap-2">
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="…or paste an image URL" className="input"
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(url.trim()); } }} />
+        <button type="button" onClick={() => add(url.trim())} className="btn-ghost"><Upload size={14} /> Add</button>
+      </div>
+    </div>
+  );
+}
+
+function TagsInput({ value = [], onChange }) {
+  const [t, setT] = useState('');
+  const add = () => { if (t.trim()) { onChange([...value, t.trim()]); setT(''); } };
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap gap-2">
+        <AnimatePresence>
+          {value.map((tag, i) => (
+            <motion.span key={tag + i} layout initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }}
+              className="flex items-center gap-1 rounded-full bg-sand px-3 py-1 text-xs font-medium">
+              {tag}
+              <button type="button" onClick={() => onChange(value.filter((_, k) => k !== i))} aria-label={`Remove ${tag}`}><X size={12} /></button>
+            </motion.span>
+          ))}
+        </AnimatePresence>
+      </div>
+      <div className="flex gap-2">
+        <input value={t} onChange={(e) => setT(e.target.value)} placeholder="Type and press Enter" className="input"
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+        <button type="button" onClick={add} className="btn-ghost"><Plus size={14} /></button>
+      </div>
+    </div>
+  );
+}
+
+export default function FormModal({ open, title, fields, initial, onClose, onSubmit }) {
+  const [values, setValues] = useState(() => blank(fields));
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (open) setValues(initial?._id ? fromDoc(fields, initial) : blank(fields));
+  }, [open, initial, fields]);
+
+  const set = (k, v) => setValues((s) => ({ ...s, [k]: v }));
+
+  async function submit(e) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await onSubmit(toPayload(fields, values));
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-50 flex justify-end bg-walnut/40 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose}>
+          <motion.form
+            onSubmit={submit}
+            onMouseDown={(e) => e.stopPropagation()}
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 300, damping: 34 }}
+            className="flex h-full w-full max-w-2xl flex-col bg-[#faf7f2] shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-walnut/10 px-6 py-5">
+              <h2 className="font-serif text-2xl">{title}</h2>
+              <button type="button" onClick={onClose} className="rounded-lg p-2 transition hover:rotate-90 hover:bg-sand" aria-label="Close"><X size={18} /></button>
+            </div>
+
+            <div className="grid flex-1 grid-cols-2 content-start gap-5 overflow-y-auto p-6">
+              {fields.map((f, i) => (
+                <motion.div key={f.key} className={f.span === 2 ? 'col-span-2' : 'col-span-2 sm:col-span-1'}
+                  initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.03 }}>
+                  {f.type === 'checkbox' ? (
+                    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-walnut/10 bg-white p-3.5 text-sm">
+                      <input type="checkbox" checked={!!values[f.key]} onChange={(e) => set(f.key, e.target.checked)} className="h-4 w-4 accent-oak" />
+                      {f.label}
+                    </label>
+                  ) : (
+                    <label className="block">
+                      <span className="label">{f.label}{f.required && ' *'}</span>
+                      {f.type === 'textarea' ? (
+                        <textarea rows={4} required={f.required} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className="input resize-none" />
+                      ) : f.type === 'select' ? (
+                        <select value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className="input">
+                          <option value="">Select…</option>
+                          {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                      ) : f.type === 'ref' ? (
+                        <RefSelect field={f} value={values[f.key] ?? ''} onChange={(v) => set(f.key, v)} />
+                      ) : f.type === 'image' || f.type === 'images' ? (
+                        <ImageInput multiple={f.type === 'images'} value={values[f.key]} onChange={(v) => set(f.key, v)} />
+                      ) : f.type === 'tags' ? (
+                        <TagsInput value={values[f.key]} onChange={(v) => set(f.key, v)} />
+                      ) : (
+                        <input type={f.type === 'number' ? 'number' : 'text'} step={f.step || 'any'} required={f.required} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className="input" />
+                      )}
+                    </label>
+                  )}
+                </motion.div>
+              ))}
+            </div>
+
+            <div className="flex justify-end gap-3 border-t border-walnut/10 px-6 py-4">
+              <button type="button" onClick={onClose} className="btn-ghost">Cancel</button>
+              <button disabled={saving} className="btn-primary min-w-28">
+                {saving && <Loader2 size={16} className="animate-spin" />} Save
+              </button>
+            </div>
+          </motion.form>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
