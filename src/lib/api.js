@@ -1,4 +1,4 @@
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5050/api';
+export const API_URL = import.meta.env.VITE_API_URL || 'https://woodifyapi.techvoid.com/api';
 const TOKEN_KEY = 'woodify-admin-token';
 
 export const auth = {
@@ -21,7 +21,7 @@ export async function request(path, { method = 'GET', body, form } = {}) {
   try {
     res = await fetch(`${API_URL}${path}`, { method, headers, body: form || (body ? JSON.stringify(body) : undefined) });
   } catch {
-    throw new Error('Cannot reach the API. Is the backend running on port 5050?');
+    throw new Error('Cannot reach the API. Check VITE_API_URL / that the backend is up.');
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && path !== '/auth/login') {
