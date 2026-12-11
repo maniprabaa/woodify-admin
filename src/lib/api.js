@@ -1,4 +1,4 @@
-export const API_URL = import.meta.env.VITE_API_URL || 'https://woodifyapi.techvoid.com/api';
+export const API_URL = import.meta.env.VITE_API_URL || 'https://woodifyapi.techvoid.dev/api';
 const TOKEN_KEY = 'woodify-admin-token';
 
 export const auth = {
