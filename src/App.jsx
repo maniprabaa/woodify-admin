@@ -11,6 +11,8 @@ import HomepageSettings from './pages/HomepageSettings';
 import ProductsPageSettings from './pages/ProductsPageSettings';
 import NavigationSettings from './pages/NavigationSettings';
 import AboutPageSettings from './pages/AboutPageSettings';
+import SeoManagement from './pages/SeoManagement';
+import SiteSeoSettings from './pages/SiteSeoSettings';
 import { resources } from './resources';
 
 function Protected({ children }) {
@@ -47,6 +49,8 @@ export default function App() {
                   <Route path="products-page" element={<Page><ProductsPageSettings /></Page>} />
                   <Route path="navigation" element={<Page><NavigationSettings /></Page>} />
                   <Route path="about-page" element={<Page><AboutPageSettings /></Page>} />
+                  <Route path="seo" element={<Page><SeoManagement /></Page>} />
+                  <Route path="seo-site" element={<Page><SiteSeoSettings /></Page>} />
                   {Object.entries(resources).map(([key, cfg]) => (
                     <Route key={key} path={key} element={<Page><ResourcePage config={cfg} /></Page>} />
                   ))}

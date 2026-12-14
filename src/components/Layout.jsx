@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LayoutDashboard, Inbox, LogOut, Menu, TreePine, ExternalLink, ChevronsLeft, LineChart, PanelTop, Package, MenuSquare, Info } from 'lucide-react';
+import { LayoutDashboard, Inbox, LogOut, Menu, TreePine, ExternalLink, ChevronsLeft, LineChart, PanelTop, Package, MenuSquare, Info, SearchCheck, MapPinned } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { resources } from '../resources';
 import { getSiteUrl } from '../lib/site';
@@ -12,6 +12,8 @@ const nav = [
   { to: '/products-page', label: 'Products Page', icon: Package },
   { to: '/about-page', label: 'About Page', icon: Info },
   { to: '/navigation', label: 'Navigation', icon: MenuSquare },
+  { to: '/seo', label: 'SEO Management', icon: SearchCheck },
+  { to: '/seo-site', label: 'Site & Local SEO', icon: MapPinned },
   { to: '/analytics', label: 'Analytics', icon: LineChart },
   ...Object.entries(resources).map(([k, r]) => ({ to: `/${k}`, label: r.title, icon: r.icon })),
   { to: '/inquiries', label: 'Inquiries', icon: Inbox },

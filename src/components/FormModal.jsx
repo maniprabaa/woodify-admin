@@ -14,8 +14,12 @@ function blank(fields) {
 
 function fromDoc(fields, doc) {
   const out = blank(fields);
+  const ta = doc?.translations?.ta || {};
   for (const f of fields) {
     let v = doc[f.key];
+    if (f.key === 'nameTa') v = ta.name;
+    if (f.key === 'shortDescriptionTa') v = ta.shortDescription;
+    if (f.key === 'descriptionTa') v = ta.description;
     if (v === undefined || v === null) continue;
     if (f.type === 'ref' && typeof v === 'object') v = v._id;
     out[f.key] = v;

@@ -19,6 +19,30 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Thin brand-matched scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-oak) 70%, var(--color-walnut)) var(--color-sand);
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--color-sand);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-oak) 75%, var(--color-walnut));
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-walnut);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 @utility input {
   @apply w-full rounded-xl border border-walnut/15 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-oak focus:ring-4 focus:ring-oak/15;
 }

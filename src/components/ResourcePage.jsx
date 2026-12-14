@@ -60,14 +60,18 @@ export default function ResourcePage({ config }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
-  const [editing, setEditing] = useState(null); // null | {} (new) | doc
+  const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const data = await api.get(`${endpoint}${listQuery}`);
       setItems(data.items);
+      setSelectedIds(new Set());
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -75,13 +79,41 @@ export default function ResourcePage({ config }) {
     }
   }, [endpoint, listQuery]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const shown = useMemo(() => {
     const n = q.trim().toLowerCase();
     if (!n) return items;
     return items.filter((it) => JSON.stringify(it).toLowerCase().includes(n));
   }, [items, q]);
+
+  const shownIds = useMemo(() => shown.map((r) => r._id), [shown]);
+  const allShownSelected = shownIds.length > 0 && shownIds.every((id) => selectedIds.has(id));
+  const someSelected = selectedIds.size > 0;
+
+  function toggleOne(id) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleAllShown() {
+    setSelectedIds((prev) => {
+      if (allShownSelected) {
+        const next = new Set(prev);
+        shownIds.forEach((id) => next.delete(id));
+        return next;
+      }
+      const next = new Set(prev);
+      shownIds.forEach((id) => next.add(id));
+      return next;
+    });
+  }
 
   async function save(data) {
     const saved = editing?._id ? await api.put(`${endpoint}/${editing._id}`, data) : await api.post(endpoint, data);
@@ -105,11 +137,42 @@ export default function ResourcePage({ config }) {
     try {
       await api.del(`${endpoint}/${deleting._id}`);
       setItems((list) => list.filter((x) => x._id !== deleting._id));
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(deleting._id);
+        return next;
+      });
       toast.success(`${singular} deleted`);
     } catch (e) {
       toast.error(e.message);
     }
     setDeleting(null);
+  }
+
+  async function bulkRemove() {
+    const ids = [...selectedIds];
+    if (!ids.length) return;
+    setBulkBusy(true);
+    try {
+      const res = await api.post(`${endpoint}/bulk-delete`, { ids });
+      const deletedSet = new Set(res.deletedIds || []);
+      setItems((list) => list.filter((x) => !deletedSet.has(x._id)));
+      setSelectedIds(new Set());
+
+      if (res.failed > 0) {
+        const first = res.errors?.[0]?.message;
+        toast.error(
+          `Deleted ${res.deleted}, skipped ${res.failed}${first ? ` — ${first}` : ''}`
+        );
+      } else {
+        toast.success(`Deleted ${res.deleted} ${res.deleted === 1 ? singular.toLowerCase() : title.toLowerCase()}`);
+      }
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setBulkBusy(false);
+      setBulkDeleting(false);
+    }
   }
 
   return (
@@ -129,11 +192,43 @@ export default function ResourcePage({ config }) {
         )}
       </div>
 
+      {someSelected && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-walnut/10 bg-sand/50 px-4 py-3">
+          <p className="text-sm font-medium">
+            {selectedIds.size} selected
+          </p>
+          <button type="button" onClick={() => setSelectedIds(new Set())} className="btn-ghost text-xs">
+            Clear
+          </button>
+          <button
+            type="button"
+            onClick={() => setBulkDeleting(true)}
+            className="btn ml-auto bg-red-600 text-sm text-white hover:bg-red-700"
+          >
+            <Trash2 size={16} /> Delete selected
+          </button>
+        </div>
+      )}
+
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="border-b border-walnut/10 text-left text-xs uppercase tracking-wider text-bark/50">
-              {columns.map((c) => <th key={c.key} className="px-4 py-3 font-semibold">{c.label}</th>)}
+              <th className="w-12 px-4 py-3">
+                <input
+                  type="checkbox"
+                  checked={allShownSelected}
+                  onChange={toggleAllShown}
+                  aria-label={`Select all ${title.toLowerCase()}`}
+                  className="h-4 w-4 accent-oak"
+                  disabled={!shown.length}
+                />
+              </th>
+              {columns.map((c) => (
+                <th key={c.key} className="px-4 py-3 font-semibold">
+                  {c.label}
+                </th>
+              ))}
               <th className="px-4 py-3 text-right font-semibold">Actions</th>
             </tr>
           </thead>
@@ -141,41 +236,62 @@ export default function ResourcePage({ config }) {
             {loading
               ? Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="border-b border-walnut/5">
+                    <td className="px-4 py-4">
+                      <div className="h-4 w-4 animate-pulse rounded bg-sand" />
+                    </td>
                     {columns.map((c) => (
-                      <td key={c.key} className="px-4 py-4"><div className="h-4 animate-pulse rounded bg-sand" /></td>
+                      <td key={c.key} className="px-4 py-4">
+                        <div className="h-4 animate-pulse rounded bg-sand" />
+                      </td>
                     ))}
                     <td />
                   </tr>
                 ))
               : (
                 <AnimatePresence initial={true}>
-                  {shown.map((row, i) => (
-                    <motion.tr
-                      key={row._id}
-                      layout
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i * 0.03, 0.4) } }}
-                      exit={{ opacity: 0, x: -40, transition: { duration: 0.25 } }}
-                      className="group border-b border-walnut/5 transition-colors last:border-0 hover:bg-sand/40"
-                    >
-                      {columns.map((c) => (
-                        <td key={c.key} className="px-4 py-3"><Cell col={c} row={row} onToggle={(k) => toggle(row, k)} /></td>
-                      ))}
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-1 opacity-60 transition group-hover:opacity-100">
-                          <button onClick={() => setEditing(row)} className="rounded-lg p-2 hover:bg-white hover:text-oak" aria-label="Edit"><Pencil size={16} /></button>
-                          <button onClick={() => setDeleting(row)} className="rounded-lg p-2 hover:bg-red-50 hover:text-red-600" aria-label="Delete"><Trash2 size={16} /></button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  ))}
+                  {shown.map((row, i) => {
+                    const checked = selectedIds.has(row._id);
+                    return (
+                      <motion.tr
+                        key={row._id}
+                        layout
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i * 0.03, 0.4) } }}
+                        exit={{ opacity: 0, x: -40, transition: { duration: 0.25 } }}
+                        className={`group border-b border-walnut/5 transition-colors last:border-0 hover:bg-sand/40 ${checked ? 'bg-sand/50' : ''}`}
+                      >
+                        <td className="px-4 py-3">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleOne(row._id)}
+                            aria-label={`Select ${row.name || row.title || row.orderNumber || singular}`}
+                            className="h-4 w-4 accent-oak"
+                          />
+                        </td>
+                        {columns.map((c) => (
+                          <td key={c.key} className="px-4 py-3">
+                            <Cell col={c} row={row} onToggle={(k) => toggle(row, k)} />
+                          </td>
+                        ))}
+                        <td className="px-4 py-3">
+                          <div className="flex justify-end gap-1 opacity-60 transition group-hover:opacity-100">
+                            <button onClick={() => setEditing(row)} className="rounded-lg p-2 hover:bg-white hover:text-oak" aria-label="Edit">
+                              <Pencil size={16} />
+                            </button>
+                            <button onClick={() => setDeleting(row)} className="rounded-lg p-2 hover:bg-red-50 hover:text-red-600" aria-label="Delete">
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </motion.tr>
+                    );
+                  })}
                 </AnimatePresence>
               )}
           </tbody>
         </table>
-        {!loading && !shown.length && (
-          <div className="p-12 text-center text-bark/50">No {title.toLowerCase()} found.</div>
-        )}
+        {!loading && !shown.length && <div className="p-12 text-center text-bark/50">No {title.toLowerCase()} found.</div>}
       </div>
 
       <FormModal
@@ -192,6 +308,14 @@ export default function ResourcePage({ config }) {
         text={`“${(nameKey && deleting?.[nameKey]) || deleting?.name || deleting?.title}” will be permanently removed.`}
         onCancel={() => setDeleting(null)}
         onConfirm={remove}
+      />
+      <ConfirmDialog
+        open={bulkDeleting}
+        title={`Delete ${selectedIds.size} ${selectedIds.size === 1 ? singular.toLowerCase() : title.toLowerCase()}?`}
+        text="Selected items will be permanently removed. Items that cannot be deleted (for example categories still in use) will be skipped."
+        confirmLabel={bulkBusy ? 'Deleting…' : 'Delete selected'}
+        onCancel={() => !bulkBusy && setBulkDeleting(false)}
+        onConfirm={bulkRemove}
       />
     </div>
   );

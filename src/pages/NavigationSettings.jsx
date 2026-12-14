@@ -227,6 +227,15 @@ export default function NavigationSettings() {
                   <input className="input" value={draft.footerContactHref || ''} onChange={(e) => patch({ footerContactHref: e.target.value })} />
                 </Field>
               </div>
+              <Field label="Public email (footer)">
+                <input
+                  className="input"
+                  type="email"
+                  value={draft.footerEmail || ''}
+                  onChange={(e) => patch({ footerEmail: e.target.value })}
+                  placeholder="arbooks2026@gmail.com"
+                />
+              </Field>
               <Field label="Contact note">
                 <input className="input" value={draft.footerContactNote || ''} onChange={(e) => patch({ footerContactNote: e.target.value })} />
               </Field>
