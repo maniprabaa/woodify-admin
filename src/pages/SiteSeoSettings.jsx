@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Loader2, RefreshCw, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 
 const SITEMAP_URL = 'https://woodify.techvoid.dev/sitemap.xml';
 const PRODUCTION_URL = 'https://woodify.techvoid.dev';
@@ -81,8 +82,10 @@ function formatWhen(value) {
 }
 
 export default function SiteSeoSettings() {
+  const { isAdmin } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [canEdit, setCanEdit] = useState(true);
   const [generatingKey, setGeneratingKey] = useState(false);
   const [history, setHistory] = useState({ items: [], total: 0, page: 1 });
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -116,6 +119,7 @@ export default function SiteSeoSettings() {
       .get('/seo-site/admin')
       .then((data) => {
         const se = { ...emptySearchEngines, ...(data.searchEngines || {}) };
+        setCanEdit(data.permissions?.canEditSiteSeo !== false && isAdmin);
         setForm({
           websiteName: data.websiteName || 'Woodify',
           websiteDescription: data.websiteDescription || '',
@@ -145,6 +149,10 @@ export default function SiteSeoSettings() {
   }
 
   async function save() {
+    if (!canEdit) {
+      toast.error('Editors cannot modify site SEO settings');
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -207,6 +215,10 @@ export default function SiteSeoSettings() {
   }
 
   async function generateKey() {
+    if (!canEdit) {
+      toast.error('Editors cannot generate IndexNow keys');
+      return;
+    }
     setGeneratingKey(true);
     try {
       const data = await api.post('/seo-site/admin/indexnow/generate-key');
@@ -238,6 +250,7 @@ export default function SiteSeoSettings() {
     ? form.local.serviceAreas.join(', ')
     : form.local.serviceAreas || '';
   const se = form.searchEngines || emptySearchEngines;
+  const editLocked = !canEdit;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -248,8 +261,14 @@ export default function SiteSeoSettings() {
           Configure verified business facts, service-page SEO, and search engine verification / IndexNow.
           Submitting or notifying is not the same as being indexed.
         </p>
+        {!canEdit ? (
+          <p className="mt-3 rounded-2xl bg-cream/10 px-4 py-2 text-sm text-honey">
+            Read-only: your editor role cannot change site SEO or search-engine secrets. Ask an admin to update settings.
+          </p>
+        ) : null}
       </div>
 
+      <fieldset disabled={editLocked} className="min-w-0 space-y-6 border-0 p-0">
       <section className="card space-y-4 p-6">
         <h3 className="font-serif text-xl">Website defaults</h3>
         <Field label="Website name">
@@ -475,10 +494,12 @@ export default function SiteSeoSettings() {
             <code className="mt-1 block break-all font-mono text-xs">{keyOnce}</code>
           </div>
         ) : null}
-        <button type="button" className="btn-secondary" disabled={generatingKey} onClick={generateKey}>
-          {generatingKey ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
-          Generate IndexNow key
-        </button>
+        {canEdit ? (
+          <button type="button" className="btn-secondary" disabled={generatingKey} onClick={generateKey}>
+            {generatingKey ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
+            Generate IndexNow key
+          </button>
+        ) : null}
         <div className="grid gap-2 text-sm text-bark/65 sm:grid-cols-2">
           <p>Last attempt: {formatWhen(se.indexNow?.lastAttemptAt)}</p>
           <p>Last success: {formatWhen(se.indexNow?.lastSuccessAt)}</p>
@@ -552,11 +573,12 @@ export default function SiteSeoSettings() {
       </section>
 
       <div className="flex justify-end">
-        <button type="button" className="btn-primary" disabled={saving} onClick={save}>
+        <button type="button" className="btn-primary" disabled={saving || editLocked} onClick={save}>
           {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
           Save site SEO
         </button>
       </div>
+      </fieldset>
     </div>
   );
 }

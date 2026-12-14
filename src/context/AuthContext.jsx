@@ -29,7 +29,10 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  return <Ctx.Provider value={{ user, ready, login, logout }}>{children}</Ctx.Provider>;
+  const isAdmin = String(user?.role || '').toLowerCase() === 'admin';
+  const isEditor = String(user?.role || '').toLowerCase() === 'editor';
+
+  return <Ctx.Provider value={{ user, ready, login, logout, isAdmin, isEditor }}>{children}</Ctx.Provider>;
 }
 
 export const useAuth = () => useContext(Ctx);
