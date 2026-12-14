@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LayoutDashboard, Inbox, LogOut, Menu, TreePine, ExternalLink, ChevronsLeft, LineChart } from 'lucide-react';
+import { LayoutDashboard, Inbox, LogOut, Menu, TreePine, ExternalLink, ChevronsLeft, LineChart, PanelTop, Package, MenuSquare, Info } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { resources } from '../resources';
 
 const nav = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/homepage', label: 'Homepage', icon: PanelTop },
+  { to: '/products-page', label: 'Products Page', icon: Package },
+  { to: '/about-page', label: 'About Page', icon: Info },
+  { to: '/navigation', label: 'Navigation', icon: MenuSquare },
   { to: '/analytics', label: 'Analytics', icon: LineChart },
   ...Object.entries(resources).map(([k, r]) => ({ to: `/${k}`, label: r.title, icon: r.icon })),
   { to: '/inquiries', label: 'Inquiries', icon: Inbox },
@@ -98,7 +102,15 @@ export default function Layout({ children }) {
             <span className="grid h-10 w-10 place-items-center rounded-full bg-oak font-semibold text-cream">{user?.name?.[0] || 'A'}</span>
           </div>
         </header>
-        <main className="p-5 md:p-8">{children}</main>
+        <main
+          className={
+            ['/homepage', '/products-page', '/navigation', '/about-page'].some((p) => pathname.startsWith(p))
+              ? 'h-[calc(100vh-4.75rem)] overflow-hidden p-3 md:p-4'
+              : 'p-5 md:p-8'
+          }
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

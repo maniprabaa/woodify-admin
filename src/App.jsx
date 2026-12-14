@@ -7,6 +7,10 @@ import Dashboard from './pages/Dashboard';
 import Inquiries from './pages/Inquiries';
 import Analytics from './pages/Analytics';
 import ResourcePage from './components/ResourcePage';
+import HomepageSettings from './pages/HomepageSettings';
+import ProductsPageSettings from './pages/ProductsPageSettings';
+import NavigationSettings from './pages/NavigationSettings';
+import AboutPageSettings from './pages/AboutPageSettings';
 import { resources } from './resources';
 
 function Protected({ children }) {
@@ -39,6 +43,10 @@ export default function App() {
               <AnimatePresence mode="wait">
                 <Routes location={location} key={location.pathname}>
                   <Route index element={<Page><Dashboard /></Page>} />
+                  <Route path="homepage" element={<Page><HomepageSettings /></Page>} />
+                  <Route path="products-page" element={<Page><ProductsPageSettings /></Page>} />
+                  <Route path="navigation" element={<Page><NavigationSettings /></Page>} />
+                  <Route path="about-page" element={<Page><AboutPageSettings /></Page>} />
                   {Object.entries(resources).map(([key, cfg]) => (
                     <Route key={key} path={key} element={<Page><ResourcePage config={cfg} /></Page>} />
                   ))}

@@ -128,9 +128,72 @@ function TagsInput({ value = [], onChange }) {
   );
 }
 
+const AVAIL_LABEL = {
+  IN_STOCK: 'In Stock',
+  MADE_TO_ORDER: 'Made to Order',
+  OUT_OF_STOCK: 'Out of Stock',
+};
+const AVAIL_CLASS = {
+  IN_STOCK: 'bg-moss text-cream',
+  MADE_TO_ORDER: 'bg-oak text-cream',
+  OUT_OF_STOCK: 'bg-walnut/80 text-cream',
+};
+
+function ResourceLivePreview({ values, kind }) {
+  if (kind === 'product') {
+    const img = Array.isArray(values.images) && values.images[0] ? values.images[0] : values.primaryImage;
+    const availability = values.availability || 'MADE_TO_ORDER';
+    return (
+      <div className="rounded-2xl border border-walnut/10 bg-white p-4 shadow-sm">
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-oak">Live card preview</p>
+        <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
+          {img ? <Img src={img} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-xs text-bark/40">No image</div>}
+          <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold ${AVAIL_CLASS[availability] || AVAIL_CLASS.MADE_TO_ORDER}`}>
+            {AVAIL_LABEL[availability] || availability}
+          </span>
+        </div>
+        <p className="mt-3 text-[10px] uppercase tracking-widest text-oak">{values.material || values.wood || 'Woodwork'}</p>
+        <p className="mt-1 font-serif text-lg leading-snug">{values.name || 'Product name'}</p>
+        {values.displayPrice && Number(values.price) > 0 ? (
+          <p className="mt-1 text-sm font-semibold">${Number(values.price).toLocaleString()}</p>
+        ) : (
+          <p className="mt-2 inline-flex rounded-full bg-walnut px-3 py-1.5 text-xs text-cream">Enquire Now</p>
+        )}
+      </div>
+    );
+  }
+
+  if (kind === 'category') {
+    return (
+      <div className="rounded-2xl border border-walnut/10 bg-white p-4 shadow-sm">
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-oak">Live card preview</p>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-sand">
+          {values.image ? (
+            <Img src={values.image} className="h-full w-full object-cover" />
+          ) : (
+            <div className="grid h-full place-items-center text-xs text-bark/40">No cover image</div>
+          )}
+        </div>
+        <p className="mt-3 font-serif text-xl">{values.name || 'Category name'}</p>
+        <p className="mt-1 line-clamp-2 text-xs text-bark/65">{values.description || 'Description appears here.'}</p>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+function detectPreviewKind(fields) {
+  const keys = new Set(fields.map((f) => f.key));
+  if (keys.has('availability') && keys.has('images')) return 'product';
+  if (keys.has('showOnHome') && keys.has('linkType')) return 'category';
+  return null;
+}
+
 export default function FormModal({ open, title, fields, initial, onClose, onSubmit }) {
   const [values, setValues] = useState(() => blank(fields));
   const [saving, setSaving] = useState(false);
+  const previewKind = detectPreviewKind(fields);
 
   useEffect(() => {
     if (open) setValues(initial?._id ? fromDoc(fields, initial) : blank(fields));
@@ -161,45 +224,73 @@ export default function FormModal({ open, title, fields, initial, onClose, onSub
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 300, damping: 34 }}
-            className="flex h-full w-full max-w-2xl flex-col bg-[#faf7f2] shadow-2xl"
+            className={`flex h-full w-full flex-col bg-[#faf7f2] shadow-2xl ${previewKind ? 'max-w-4xl' : 'max-w-2xl'}`}
           >
             <div className="flex items-center justify-between border-b border-walnut/10 px-6 py-5">
               <h2 className="font-serif text-2xl">{title}</h2>
               <button type="button" onClick={onClose} className="rounded-lg p-2 transition hover:rotate-90 hover:bg-sand" aria-label="Close"><X size={18} /></button>
             </div>
 
-            <div className="grid flex-1 grid-cols-2 content-start gap-5 overflow-y-auto p-6">
-              {fields.map((f, i) => (
-                <motion.div key={f.key} className={f.span === 2 ? 'col-span-2' : 'col-span-2 sm:col-span-1'}
-                  initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.03 }}>
-                  {f.type === 'checkbox' ? (
-                    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-walnut/10 bg-white p-3.5 text-sm">
-                      <input type="checkbox" checked={!!values[f.key]} onChange={(e) => set(f.key, e.target.checked)} className="h-4 w-4 accent-oak" />
-                      {f.label}
-                    </label>
-                  ) : (
-                    <label className="block">
-                      <span className="label">{f.label}{f.required && ' *'}</span>
-                      {f.type === 'textarea' ? (
-                        <textarea rows={4} required={f.required} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className="input resize-none" />
-                      ) : f.type === 'select' ? (
-                        <select value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className="input">
-                          <option value="">Select…</option>
-                          {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
-                        </select>
-                      ) : f.type === 'ref' ? (
-                        <RefSelect field={f} value={values[f.key] ?? ''} onChange={(v) => set(f.key, v)} />
-                      ) : f.type === 'image' || f.type === 'images' ? (
-                        <ImageInput multiple={f.type === 'images'} value={values[f.key]} onChange={(v) => set(f.key, v)} />
-                      ) : f.type === 'tags' ? (
-                        <TagsInput value={values[f.key]} onChange={(v) => set(f.key, v)} />
-                      ) : (
-                        <input type={f.type === 'number' ? 'number' : 'text'} step={f.step || 'any'} required={f.required} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className="input" />
-                      )}
-                    </label>
+            <div className={`flex-1 overflow-y-auto ${previewKind ? 'grid gap-6 p-6 lg:grid-cols-[1fr_240px]' : 'p-6'}`}>
+              <div className="grid grid-cols-2 content-start gap-5">
+                {fields.map((f, i) => (
+                  <motion.div key={f.key} className={f.span === 2 ? 'col-span-2' : 'col-span-2 sm:col-span-1'}
+                    initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.03 }}>
+                    {f.type === 'checkbox' ? (
+                      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-walnut/10 bg-white p-3.5 text-sm">
+                        <input type="checkbox" checked={!!values[f.key]} onChange={(e) => set(f.key, e.target.checked)} className="h-4 w-4 accent-oak" />
+                        {f.label}
+                      </label>
+                    ) : (
+                      <label className="block">
+                        <span className="label">{f.label}{f.required && ' *'}</span>
+                        {f.type === 'textarea' ? (
+                          <textarea rows={4} required={f.required} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className="input resize-none" />
+                        ) : f.type === 'select' ? (
+                          <select value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className="input">
+                            <option value="">Select…</option>
+                            {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                          </select>
+                        ) : f.type === 'ref' ? (
+                          <RefSelect field={f} value={values[f.key] ?? ''} onChange={(v) => set(f.key, v)} />
+                        ) : f.type === 'image' || f.type === 'images' ? (
+                          <ImageInput multiple={f.type === 'images'} value={values[f.key]} onChange={(v) => set(f.key, v)} />
+                        ) : f.type === 'tags' ? (
+                          <TagsInput value={values[f.key]} onChange={(v) => set(f.key, v)} />
+                        ) : (
+                          <input type={f.type === 'number' ? 'number' : 'text'} step={f.step || 'any'} required={f.required} value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className="input" />
+                        )}
+                      </label>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+
+              {previewKind && (
+                <div className="lg:sticky lg:top-0 lg:self-start">
+                  <ResourceLivePreview values={values} kind={previewKind} />
+                  {previewKind === 'product' && initial?.slug && (
+                    <a
+                      href={`${(import.meta.env.VITE_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')}/products/${initial.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-ghost mt-3 w-full justify-center text-xs"
+                    >
+                      Open on website
+                    </a>
                   )}
-                </motion.div>
-              ))}
+                  {previewKind === 'category' && (
+                    <a
+                      href={`${(import.meta.env.VITE_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')}/products${initial?.slug ? `?category=${initial.slug}` : ''}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-ghost mt-3 w-full justify-center text-xs"
+                    >
+                      Open on website
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end gap-3 border-t border-walnut/10 px-6 py-4">
