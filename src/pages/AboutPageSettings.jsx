@@ -4,9 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import Img from '../components/Img';
 import CmsLivePreview, { DeviceToggle, PanelToggle } from '../components/CmsLivePreview';
-
-const SITE_URL = (import.meta.env.VITE_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
-const PREVIEW_URL = `${SITE_URL}/preview/about`;
+import { previewUrl } from '../lib/site';
 
 function Field({ label, children }) {
   return (
@@ -438,7 +436,7 @@ export default function AboutPageSettings() {
 
         {showPreview && (
           <CmsLivePreview
-            previewUrl={PREVIEW_URL}
+            previewUrl={previewUrl('/preview/about')}
             draft={draft}
             messageType="woodify-about-page-draft"
             title="About page preview"

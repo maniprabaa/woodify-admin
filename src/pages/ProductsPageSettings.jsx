@@ -4,9 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import Img from '../components/Img';
 import CmsLivePreview, { DeviceToggle, PanelToggle } from '../components/CmsLivePreview';
-
-const SITE_URL = (import.meta.env.VITE_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
-const PREVIEW_URL = `${SITE_URL}/preview/products`;
+import { previewUrl } from '../lib/site';
 
 function ImageField({ label, value, onChange, hint }) {
   const fileRef = useRef(null);
@@ -214,7 +212,7 @@ export default function ProductsPageSettings() {
 
         {showPreview && (
           <CmsLivePreview
-            previewUrl={PREVIEW_URL}
+            previewUrl={previewUrl('/preview/products')}
             draft={draft}
             messageType="woodify-products-page-draft"
             title="Products page preview"

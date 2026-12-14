@@ -5,9 +5,7 @@ import {
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import Img from '../components/Img';
-
-const SITE_URL = (import.meta.env.VITE_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
-const PREVIEW_URL = `${SITE_URL}/preview/homepage`;
+import { previewUrl } from '../lib/site';
 
 const DEVICES = {
   desktop: { label: 'Desktop', width: '100%', icon: Monitor },
@@ -254,7 +252,7 @@ export default function HomepageSettings() {
           <button type="button" onClick={refreshPreview} className="btn-ghost" title="Refresh preview">
             <RefreshCw size={14} />
           </button>
-          <a href={PREVIEW_URL} target="_blank" rel="noreferrer" className="btn-ghost" title="Open preview tab">
+          <a href={previewUrl('/preview/homepage')} target="_blank" rel="noreferrer" className="btn-ghost" title="Open preview tab">
             <ExternalLink size={14} />
           </a>
           <button type="button" disabled={saving} onClick={saveDraft} className="btn-ghost">
@@ -358,7 +356,7 @@ export default function HomepageSettings() {
                   key={previewKey}
                   ref={iframeRef}
                   title="Homepage live preview"
-                  src={PREVIEW_URL}
+                  src={previewUrl('/preview/homepage')}
                   className="h-full min-h-[70vh] w-full border-0 bg-cream"
                   onLoad={() => {
                     // Fallback if ready message already fired

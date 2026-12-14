@@ -3,9 +3,7 @@ import { ArrowDown, ArrowUp, Loader2, Plus, Save, Trash2, UploadCloud } from 'lu
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import CmsLivePreview, { DeviceToggle, PanelToggle } from '../components/CmsLivePreview';
-
-const SITE_URL = (import.meta.env.VITE_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
-const PREVIEW_URL = `${SITE_URL}/preview/navigation`;
+import { previewUrl } from '../lib/site';
 
 function Field({ label, children }) {
   return (
@@ -257,7 +255,7 @@ export default function NavigationSettings() {
 
         {showPreview && (
           <CmsLivePreview
-            previewUrl={PREVIEW_URL}
+            previewUrl={previewUrl('/preview/navigation')}
             draft={draft}
             messageType="woodify-navigation-draft"
             title="Navigation preview"

@@ -4,6 +4,7 @@ import { ImagePlus, Loader2, Plus, Upload, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import Img from './Img';
+import { getSiteUrl } from '../lib/site';
 
 function blank(fields) {
   return Object.fromEntries(
@@ -271,7 +272,7 @@ export default function FormModal({ open, title, fields, initial, onClose, onSub
                   <ResourceLivePreview values={values} kind={previewKind} />
                   {previewKind === 'product' && initial?.slug && (
                     <a
-                      href={`${(import.meta.env.VITE_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')}/products/${initial.slug}`}
+                      href={`${getSiteUrl()}/products/${initial.slug}`}
                       target="_blank"
                       rel="noreferrer"
                       className="btn-ghost mt-3 w-full justify-center text-xs"
@@ -281,7 +282,7 @@ export default function FormModal({ open, title, fields, initial, onClose, onSub
                   )}
                   {previewKind === 'category' && (
                     <a
-                      href={`${(import.meta.env.VITE_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')}/products${initial?.slug ? `?category=${initial.slug}` : ''}`}
+                      href={`${getSiteUrl()}/products${initial?.slug ? `?category=${initial.slug}` : ''}`}
                       target="_blank"
                       rel="noreferrer"
                       className="btn-ghost mt-3 w-full justify-center text-xs"

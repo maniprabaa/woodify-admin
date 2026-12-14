@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { LayoutDashboard, Inbox, LogOut, Menu, TreePine, ExternalLink, ChevronsLeft, LineChart, PanelTop, Package, MenuSquare, Info } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { resources } from '../resources';
+import { getSiteUrl } from '../lib/site';
 
 const nav = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -56,7 +57,7 @@ export default function Layout({ children }) {
       </nav>
 
       <div className="space-y-1 border-t border-cream/10 p-3">
-        <a href="http://localhost:3000" target="_blank" rel="noreferrer" className="flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm hover:bg-cream/5">
+        <a href={getSiteUrl()} target="_blank" rel="noreferrer" className="flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm hover:bg-cream/5">
           <ExternalLink size={18} className="shrink-0" /> {!compact && 'View website'}
         </a>
         <button onClick={logout} className="flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm hover:bg-red-500/15 hover:text-red-200">
