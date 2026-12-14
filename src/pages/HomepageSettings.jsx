@@ -111,7 +111,9 @@ export default function HomepageSettings() {
           hero: data.hero,
           categoriesSection: data.categoriesSection,
           featuredSection: data.featuredSection,
+          processSection: data.processSection,
         };
+        d.processSection = d.processSection || { image: '', imageAlt: '' };
         setDraft(d);
         setPublished(data.published || d);
         setDirtyRemote(Boolean(data.hasUnpublishedChanges));
@@ -152,6 +154,10 @@ export default function HomepageSettings() {
   const setFeatSec = (patch) => {
     setIsLocalDirty(true);
     setDraft((d) => ({ ...d, featuredSection: { ...d.featuredSection, ...patch } }));
+  };
+  const setProcess = (patch) => {
+    setIsLocalDirty(true);
+    setDraft((d) => ({ ...d, processSection: { ...(d.processSection || {}), ...patch } }));
   };
 
   async function saveDraft() {
@@ -208,6 +214,7 @@ export default function HomepageSettings() {
   }
 
   const { hero, categoriesSection, featuredSection } = draft;
+  const processSection = draft.processSection || { image: '', imageAlt: '' };
   const showEditor = panel === 'split' || panel === 'editor';
   const showPreview = panel === 'split' || panel === 'preview';
 
@@ -335,6 +342,19 @@ export default function HomepageSettings() {
                 <Field label="View All label"><input className="input" value={featuredSection.viewAllLabel || ''} onChange={(e) => setFeatSec({ viewAllLabel: e.target.value })} /></Field>
                 <Field label="View All URL"><input className="input" value={featuredSection.viewAllHref || ''} onChange={(e) => setFeatSec({ viewAllHref: e.target.value })} /></Field>
               </div>
+            </SectionCard>
+
+            <SectionCard title="Process photo">
+              <p className="text-xs text-bark/55">The large photo beside “From enquiry to delivery”. A portrait image works best. Save draft, then Publish to update the live site.</p>
+              <ImageField
+                label="Photo"
+                value={processSection.image}
+                onChange={(image) => setProcess({ image })}
+                hint="Shown on the homepage process section. Leave empty to keep the placeholder."
+              />
+              <Field label="Alt text">
+                <input className="input" value={processSection.imageAlt || ''} onChange={(e) => setProcess({ imageAlt: e.target.value })} placeholder="Describe the photo" />
+              </Field>
             </SectionCard>
           </div>
         )}
