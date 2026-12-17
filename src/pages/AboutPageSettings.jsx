@@ -308,6 +308,9 @@ export default function AboutPageSettings() {
               enabled={craftsmanship?.enabled !== false}
               onToggle={(v) => setSection('craftsmanship', { enabled: v })}
             >
+              <p className="text-xs text-bark/55">
+                Titles, links and photos are edited here. Cards without an uploaded image stay hidden on the public About page.
+              </p>
               <Field label="Eyebrow">
                 <input className="input" value={craftsmanship?.eyebrow || ''} onChange={(e) => setSection('craftsmanship', { eyebrow: e.target.value })} />
               </Field>
