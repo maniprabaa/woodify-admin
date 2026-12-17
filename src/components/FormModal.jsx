@@ -50,7 +50,7 @@ function RefSelect({ field, value, onChange }) {
   );
 }
 
-function ImageInput({ multiple, value, onChange }) {
+export function ImageInput({ multiple, value, onChange }) {
   const fileRef = useRef(null);
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
@@ -108,7 +108,7 @@ function ImageInput({ multiple, value, onChange }) {
   );
 }
 
-function TagsInput({ value = [], onChange }) {
+export function TagsInput({ value = [], onChange }) {
   const [t, setT] = useState('');
   const add = () => { if (t.trim()) { onChange([...value, t.trim()]); setT(''); } };
   return (

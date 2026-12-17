@@ -60,6 +60,7 @@ export const resources = {
     singular: 'Product',
     icon: Armchair,
     endpoint: '/products',
+    pageEditor: '/products',
     listQuery: '?all=1&limit=200&sort=displayOrder',
     columns: [
       { key: 'images', label: '', type: 'thumb' },

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Pencil, Plus, Search, Star, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -56,7 +57,8 @@ function Cell({ col, row, onToggle }) {
 }
 
 export default function ResourcePage({ config }) {
-  const { endpoint, listQuery = '', columns, fields, singular, title, canCreate = true, nameKey } = config;
+  const { endpoint, listQuery = '', columns, fields, singular, title, canCreate = true, nameKey, pageEditor } = config;
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
@@ -186,7 +188,12 @@ export default function ResourcePage({ config }) {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}…`} className="input pl-10" />
         </label>
         {canCreate && (
-          <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }} onClick={() => setEditing({})} className="btn-primary">
+          <motion.button
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={() => (pageEditor ? navigate(`${pageEditor}/new`) : setEditing({}))}
+            className="btn-primary"
+          >
             <Plus size={16} /> New {singular.toLowerCase()}
           </motion.button>
         )}
@@ -276,7 +283,7 @@ export default function ResourcePage({ config }) {
                         ))}
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1 opacity-60 transition group-hover:opacity-100">
-                            <button onClick={() => setEditing(row)} className="rounded-lg p-2 hover:bg-white hover:text-oak" aria-label="Edit">
+                            <button onClick={() => (pageEditor ? navigate(`${pageEditor}/${row._id}`) : setEditing(row))} className="rounded-lg p-2 hover:bg-white hover:text-oak" aria-label="Edit">
                               <Pencil size={16} />
                             </button>
                             <button onClick={() => setDeleting(row)} className="rounded-lg p-2 hover:bg-red-50 hover:text-red-600" aria-label="Delete">
@@ -294,14 +301,16 @@ export default function ResourcePage({ config }) {
         {!loading && !shown.length && <div className="p-12 text-center text-bark/50">No {title.toLowerCase()} found.</div>}
       </div>
 
-      <FormModal
-        open={editing !== null}
-        title={editing?._id ? `Edit ${singular.toLowerCase()}` : `New ${singular.toLowerCase()}`}
-        fields={fields}
-        initial={editing}
-        onClose={() => setEditing(null)}
-        onSubmit={save}
-      />
+      {!pageEditor && (
+        <FormModal
+          open={editing !== null}
+          title={editing?._id ? `Edit ${singular.toLowerCase()}` : `New ${singular.toLowerCase()}`}
+          fields={fields}
+          initial={editing}
+          onClose={() => setEditing(null)}
+          onSubmit={save}
+        />
+      )}
       <ConfirmDialog
         open={!!deleting}
         title={`Delete ${singular.toLowerCase()}?`}

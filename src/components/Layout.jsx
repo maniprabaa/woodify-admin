@@ -25,7 +25,12 @@ export default function Layout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
   const { pathname } = useLocation();
-  const current = nav.find((n) => (n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)));
+  const heading =
+    pathname === '/products/new'
+      ? 'New product'
+      : /^\/products\/[a-f0-9]{24}$/i.test(pathname)
+        ? 'Edit product'
+        : nav.find((n) => (n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)))?.label || 'Admin';
 
   const renderSidebar = (id, onNavigate, compact = false) => (
     <div className="flex h-full flex-col bg-walnut text-cream/80">
@@ -97,7 +102,7 @@ export default function Layout({ children }) {
           <button className="hidden rounded-lg p-1.5 hover:bg-sand lg:block" onClick={() => setCollapsed((c) => !c)} aria-label="Collapse sidebar">
             <motion.span animate={{ rotate: collapsed ? 180 : 0 }} className="block"><ChevronsLeft size={18} /></motion.span>
           </button>
-          <h1 className="font-serif text-2xl">{current?.label || 'Admin'}</h1>
+          <h1 className="font-serif text-2xl">{heading}</h1>
           <div className="ml-auto flex items-center gap-3">
             <div className="hidden text-right sm:block">
               <p className="text-sm font-medium">{user?.name}</p>
