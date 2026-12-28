@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, Save, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
-import { detectAssetType } from '../lib/assets';
+import { detectAssetType, nameFromAssetUrl, normalizeAssetUrl } from '../lib/assets';
 import InteractiveElementLibrary from '../components/InteractiveElementLibrary';
 import ElementPreviewEditor from '../components/ElementPreviewEditor';
 import CmsLivePreview, { DeviceToggle, PanelToggle } from '../components/CmsLivePreview';
@@ -135,22 +135,46 @@ export default function InteractiveElements() {
     });
   }
 
+  async function createElementFromUrl(assetUrl, name) {
+    const created = await api.post('/interactive-widgets/elements', {
+      name: name || 'Custom element',
+      assetUrl,
+      assetType: detectAssetType(assetUrl),
+      width: 86,
+      height: 86,
+    });
+    await load();
+    setSelected(created);
+    return created;
+  }
+
   async function uploadElement(file) {
     setUploading(true);
     try {
       const { url } = await api.upload(file);
-      const created = await api.post('/interactive-widgets/elements', {
-        name: file.name.replace(/\.[^.]+$/, '') || 'Custom element',
-        assetUrl: url,
-        assetType: detectAssetType(file),
-        width: 86,
-        height: 86,
-      });
+      await createElementFromUrl(url, file.name.replace(/\.[^.]+$/, '') || 'Custom element');
       toast.success('Element uploaded');
-      await load();
-      setSelected(created);
     } catch (err) {
       toast.error(err.message);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function addElementFromUrl(rawUrl) {
+    const assetUrl = normalizeAssetUrl(rawUrl);
+    if (!assetUrl) {
+      toast.error('Paste a full image URL, starting with https://');
+      return false;
+    }
+    setUploading(true);
+    try {
+      await createElementFromUrl(assetUrl, nameFromAssetUrl(assetUrl));
+      toast.success('Element added from URL');
+      return true;
+    } catch (err) {
+      toast.error(err.message);
+      return false;
     } finally {
       setUploading(false);
     }
@@ -237,6 +261,7 @@ export default function InteractiveElements() {
               selectedId={selected?.id}
               onSelect={selectElement}
               onUpload={uploadElement}
+              onAddUrl={addElementFromUrl}
               uploading={uploading}
             />
 

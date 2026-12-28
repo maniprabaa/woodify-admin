@@ -1,4 +1,5 @@
-import { ImagePlus, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { ImagePlus, Link2, Loader2 } from 'lucide-react';
 import Img from './Img';
 import { resolveAssetUrl } from '../lib/assets';
 
@@ -7,8 +8,19 @@ export default function InteractiveElementLibrary({
   selectedId,
   onSelect,
   onUpload,
+  onAddUrl,
   uploading = false,
 }) {
+  const [assetUrl, setAssetUrl] = useState('');
+
+  async function submitUrl(e) {
+    e.preventDefault();
+    const value = assetUrl.trim();
+    if (!value) return;
+    const added = await onAddUrl?.(value);
+    if (added) setAssetUrl('');
+  }
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
@@ -28,6 +40,18 @@ export default function InteractiveElementLibrary({
           />
         </label>
       </div>
+      <form onSubmit={submitUrl} className="flex gap-2">
+        <input
+          className="input"
+          value={assetUrl}
+          onChange={(e) => setAssetUrl(e.target.value)}
+          placeholder="Or paste an image URL"
+          aria-label="Element image URL"
+        />
+        <button type="submit" className="btn-ghost shrink-0 text-xs" disabled={uploading || !assetUrl.trim()}>
+          <Link2 size={14} /> Add URL
+        </button>
+      </form>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {elements.map((el) => {
           const active = String(el.id) === String(selectedId);

@@ -21,3 +21,21 @@ export function detectAssetType(fileOrUrl = '') {
   if (value.endsWith('.jpg') || value.endsWith('.jpeg')) return 'jpeg';
   return 'png';
 }
+
+export function normalizeAssetUrl(value) {
+  const url = String(value || '').trim();
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url) || url.startsWith('/')) return url;
+  return '';
+}
+
+export function nameFromAssetUrl(url) {
+  try {
+    const path = new URL(url, 'https://woodify.local').pathname;
+    const file = decodeURIComponent(path.split('/').filter(Boolean).pop() || '');
+    const base = file.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+    return base || 'Custom element';
+  } catch {
+    return 'Custom element';
+  }
+}

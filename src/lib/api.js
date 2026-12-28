@@ -1,3 +1,5 @@
+import { prepareUploadFile } from './compressImage';
+
 export const API_URL = import.meta.env.VITE_API_URL || 'https://woodifyapi.techvoid.dev/api';
 const TOKEN_KEY = 'woodify-admin-token';
 
@@ -28,6 +30,7 @@ export async function request(path, { method = 'GET', body, form } = {}) {
     auth.clear();
     window.dispatchEvent(new Event('auth:logout'));
   }
+  if (res.status === 413) throw new Error(data.message || 'Image is too large to upload');
   if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
   return data;
 }
@@ -37,9 +40,10 @@ export const api = {
   post: (p, body) => request(p, { method: 'POST', body }),
   put: (p, body) => request(p, { method: 'PUT', body }),
   del: (p) => request(p, { method: 'DELETE' }),
-  upload: (file) => {
+  upload: async (file) => {
+    const prepared = await prepareUploadFile(file);
     const form = new FormData();
-    form.append('image', file);
+    form.append('image', prepared, prepared.name || file.name);
     return request('/upload', { method: 'POST', form });
   },
 };
