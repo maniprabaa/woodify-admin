@@ -16,8 +16,8 @@ export const C = {
 export const PALETTE = [C.oak, C.moss, C.honey, C.bark, C.sage, C.clay, '#a35f3c', '#6f7f8f'];
 
 export const fmt = {
-  money: (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0),
-  compactMoney: (n) => '$' + new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0),
+  money: (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0),
+  compactMoney: (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 }).format(n || 0),
   num: (n) => Math.round(n || 0).toLocaleString(),
   dec: (n, d = 2) => (n || 0).toFixed(d),
   pct: (n, d = 1) => `${(n || 0).toFixed(d)}%`,

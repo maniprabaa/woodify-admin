@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { DollarSign, Users, Activity, RefreshCw, Download } from 'lucide-react';
+import { IndianRupee, Users, Activity, RefreshCw, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { Segmented, Skeleton } from '../components/analytics/ui';
@@ -10,7 +10,7 @@ import CustomersTab from './analytics/CustomersTab';
 import EngagementTab from './analytics/EngagementTab';
 
 const TABS = [
-  { key: 'revenue', label: 'Revenue', icon: DollarSign, Comp: RevenueTab },
+  { key: 'revenue', label: 'Revenue', icon: IndianRupee, Comp: RevenueTab },
   { key: 'customers', label: 'Customers & Retention', icon: Users, Comp: CustomersTab },
   { key: 'engagement', label: 'Engagement', icon: Activity, Comp: EngagementTab },
 ];

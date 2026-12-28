@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Loader2, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../lib/api';
+import { api, money } from '../lib/api';
 import Img from '../components/Img';
 import { ImageInput, TagsInput } from '../components/FormModal';
 import { getSiteUrl } from '../lib/site';
@@ -173,8 +173,8 @@ function LivePreview({ values, categoryName, slug }) {
       {values.nameTa ? <p className="mt-1 text-sm text-bark/70">{values.nameTa}</p> : null}
       {showPrice ? (
         <p className="mt-2 text-sm font-semibold">
-          ${Number(onSale ? values.salePrice : values.price).toLocaleString()}
-          {onSale ? <span className="ml-2 font-normal text-bark/40 line-through">${Number(values.price).toLocaleString()}</span> : null}
+          {money(onSale ? values.salePrice : values.price)}
+          {onSale ? <span className="ml-2 font-normal text-bark/40 line-through">{money(values.price)}</span> : null}
         </p>
       ) : (
         <p className="mt-3 inline-flex rounded-full bg-walnut px-3 py-1.5 text-xs text-cream">Enquire now</p>
@@ -403,10 +403,10 @@ export default function ProductEditor() {
 
           <Section id="pricing" title="Pricing" hint="Leave the price hidden and the site shows an enquire button instead.">
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Price (USD)">
+              <Field label="Price (INR)">
                 <input type="number" min="0" step="any" value={values.price} onChange={(e) => set('price', e.target.value)} className="input" placeholder="0" />
               </Field>
-              <Field label="Sale price (USD)" hint="Shown only when it is lower than the regular price.">
+              <Field label="Sale price (INR)" hint="Shown only when it is lower than the regular price.">
                 <input type="number" min="0" step="any" value={values.salePrice} onChange={(e) => set('salePrice', e.target.value)} className="input" placeholder="Optional" />
               </Field>
               <div className="sm:col-span-2">

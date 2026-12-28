@@ -9,8 +9,8 @@ const BG = 'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=fo
 
 export default function Login() {
   const { user, login } = useAuth();
-  const [email, setEmail] = useState('admin@woodify.com');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(0);
 
@@ -78,9 +78,6 @@ export default function Login() {
           <button disabled={loading} className="btn-primary mt-6 w-full py-3">
             {loading && <Loader2 size={16} className="animate-spin" />} Sign in
           </button>
-          <p className="mt-6 rounded-xl bg-sand/70 p-3 text-center text-xs text-bark/70">
-            Demo: <b>admin@woodify.com</b> / <b>admin123</b>
-          </p>
         </motion.form>
       </div>
     </div>

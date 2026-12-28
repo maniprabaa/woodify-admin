@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ImagePlus, Loader2, Plus, Upload, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../lib/api';
+import { api, money } from '../lib/api';
 import Img from './Img';
 import { getSiteUrl } from '../lib/site';
 
@@ -160,7 +160,7 @@ function ResourceLivePreview({ values, kind }) {
         <p className="mt-3 text-[10px] uppercase tracking-widest text-oak">{values.material || values.wood || 'Woodwork'}</p>
         <p className="mt-1 font-serif text-lg leading-snug">{values.name || 'Product name'}</p>
         {values.displayPrice && Number(values.price) > 0 ? (
-          <p className="mt-1 text-sm font-semibold">${Number(values.price).toLocaleString()}</p>
+          <p className="mt-1 text-sm font-semibold">{money(values.price)}</p>
         ) : (
           <p className="mt-2 inline-flex rounded-full bg-walnut px-3 py-1.5 text-xs text-cream">Enquire Now</p>
         )}

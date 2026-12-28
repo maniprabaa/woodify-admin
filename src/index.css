@@ -43,6 +43,19 @@ body {
   background: transparent;
 }
 
+.sidebar-scroll {
+  scrollbar-color: color-mix(in srgb, var(--color-honey) 55%, transparent) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-honey) 45%, var(--color-walnut));
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-honey);
+}
+
 @utility input {
   @apply w-full rounded-xl border border-walnut/15 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-oak focus:ring-4 focus:ring-oak/15;
 }

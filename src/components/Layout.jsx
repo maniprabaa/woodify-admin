@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LayoutDashboard, Inbox, LogOut, Menu, TreePine, ExternalLink, ChevronsLeft, LineChart, PanelTop, Package, MenuSquare, Info, SearchCheck, MapPinned, HeartPulse } from 'lucide-react';
+import { LayoutDashboard, Inbox, LogOut, Menu, TreePine, ExternalLink, ChevronsLeft, LineChart, PanelTop, Package, MenuSquare, Info, SearchCheck, MapPinned, HeartPulse, Megaphone, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { resources } from '../resources';
 import { getSiteUrl } from '../lib/site';
@@ -16,6 +16,8 @@ const nav = [
   { to: '/seo-site', label: 'Site & Local SEO', icon: MapPinned },
   { to: '/seo-health', label: 'SEO Health', icon: HeartPulse },
   { to: '/analytics', label: 'Analytics', icon: LineChart },
+  { to: '/discount-campaigns', label: 'Discount Campaigns', icon: Megaphone, group: 'Marketing' },
+  { to: '/interactive-elements', label: 'Interactive Elements', icon: Sparkles },
   ...Object.entries(resources).map(([k, r]) => ({ to: `/${k}`, label: r.title, icon: r.icon })),
   { to: '/inquiries', label: 'Inquiries', icon: Inbox },
 ];
@@ -30,11 +32,15 @@ export default function Layout({ children }) {
       ? 'New product'
       : /^\/products\/[a-f0-9]{24}$/i.test(pathname)
         ? 'Edit product'
-        : nav.find((n) => (n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)))?.label || 'Admin';
+        : pathname.startsWith('/discount-campaigns')
+          ? 'Discount Campaigns'
+          : pathname.startsWith('/interactive-elements')
+            ? 'Interactive Elements'
+            : nav.find((n) => (n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)))?.label || 'Admin';
 
   const renderSidebar = (id, onNavigate, compact = false) => (
-    <div className="flex h-full flex-col bg-walnut text-cream/80">
-      <div className="flex items-center gap-3 px-5 py-6">
+    <div className="flex h-full min-h-0 flex-col bg-walnut text-cream/80">
+      <div className="flex shrink-0 items-center gap-3 px-5 py-6">
         <motion.span whileHover={{ rotate: 20 }} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-oak text-cream">
           <TreePine size={20} />
         </motion.span>
@@ -48,23 +54,28 @@ export default function Layout({ children }) {
         </AnimatePresence>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3">
+      <nav className="sidebar-scroll min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 pb-2">
         {nav.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.to === '/'} onClick={onNavigate} className="relative block" title={n.label}>
-            {({ isActive }) => (
-              <span className={`relative flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm transition ${isActive ? 'text-walnut' : 'hover:bg-cream/5 hover:text-cream'}`}>
-                {isActive && (
-                  <motion.span layoutId={`side-active-${id}`} className="absolute inset-0 rounded-xl bg-honey" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />
-                )}
-                <n.icon size={18} className="relative shrink-0" />
-                {!compact && <span className="relative font-medium">{n.label}</span>}
-              </span>
+          <div key={n.to}>
+            {n.group && !compact && (
+              <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-widest text-honey/60">{n.group}</p>
             )}
-          </NavLink>
+            <NavLink to={n.to} end={n.to === '/'} onClick={onNavigate} className="relative block" title={n.label}>
+              {({ isActive }) => (
+                <span className={`relative flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm transition ${isActive ? 'text-walnut' : 'hover:bg-cream/5 hover:text-cream'}`}>
+                  {isActive && (
+                    <motion.span layoutId={`side-active-${id}`} className="absolute inset-0 rounded-xl bg-honey" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />
+                  )}
+                  <n.icon size={18} className="relative shrink-0" />
+                  {!compact && <span className="relative font-medium">{n.label}</span>}
+                </span>
+              )}
+            </NavLink>
+          </div>
         ))}
       </nav>
 
-      <div className="space-y-1 border-t border-cream/10 p-3">
+      <div className="shrink-0 space-y-1 border-t border-cream/10 p-3">
         <a href={getSiteUrl()} target="_blank" rel="noreferrer" className="flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm hover:bg-cream/5">
           <ExternalLink size={18} className="shrink-0" /> {!compact && 'View website'}
         </a>
@@ -80,7 +91,7 @@ export default function Layout({ children }) {
       <motion.aside
         animate={{ width: collapsed ? 76 : 256 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="sticky top-0 hidden h-screen shrink-0 overflow-hidden lg:block"
+        className="sticky top-0 hidden h-screen min-h-0 shrink-0 overflow-hidden lg:block"
       >
         {renderSidebar('desk', undefined, collapsed)}
       </motion.aside>
@@ -89,7 +100,7 @@ export default function Layout({ children }) {
         {mobile && (
           <>
             <motion.div className="fixed inset-0 z-40 bg-black/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobile(false)} />
-            <motion.aside className="fixed inset-y-0 left-0 z-50 w-64 lg:hidden" initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: 'spring', stiffness: 300, damping: 32 }}>
+            <motion.aside className="fixed inset-y-0 left-0 z-50 flex h-dvh w-64 flex-col lg:hidden" initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: 'spring', stiffness: 300, damping: 32 }}>
               {renderSidebar('mob', () => setMobile(false))}
             </motion.aside>
           </>
@@ -113,7 +124,7 @@ export default function Layout({ children }) {
         </header>
         <main
           className={
-            ['/homepage', '/products-page', '/navigation', '/about-page'].some((p) => pathname.startsWith(p))
+            ['/homepage', '/products-page', '/navigation', '/about-page', '/discount-campaigns/', '/interactive-elements'].some((p) => pathname.startsWith(p))
               ? 'h-[calc(100vh-4.75rem)] overflow-hidden p-3 md:p-4'
               : 'p-5 md:p-8'
           }

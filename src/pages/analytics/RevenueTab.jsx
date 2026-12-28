@@ -5,7 +5,7 @@ import {
   ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import {
-  DollarSign, ShoppingBag, Receipt, Package, TrendingUp, CalendarRange, Trophy, Flame, Snowflake, Tag, MapPin,
+  IndianRupee, ShoppingBag, Receipt, Package, TrendingUp, CalendarRange, Trophy, Flame, Snowflake, Tag, MapPin,
   CreditCard, Store, Lightbulb, Percent,
 } from 'lucide-react';
 import { C, PALETTE, fmt, tooltipStyle, axis, Kpi, ChartCard, Insight, Segmented, BarList, stagger, item } from '../../components/analytics/ui';
@@ -15,6 +15,7 @@ function PeakMonths({ seasonality, peak, yoy }) {
   const top = new Set(peak.top3);
   const best = peak.best;
   const worst = peak.worst;
+  const hasHistory = Boolean(peak.top3?.length);
   const chartData = seasonality.map((s) => ({ ...s, pctVsTypical: Math.round((s.index - 1) * 100) }));
 
   return (
@@ -40,19 +41,30 @@ function PeakMonths({ seasonality, peak, yoy }) {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             <div className="rounded-2xl bg-sand/60 p-4">
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-bark/60"><Flame size={13} className="text-oak" /> Top 3 months</p>
-              <p className="mt-1 font-semibold">{peak.top3.join(' · ')}</p>
+              <p className="mt-1 font-semibold">{hasHistory ? peak.top3.join(' · ') : '—'}</p>
             </div>
             <div className="rounded-2xl bg-sand/60 p-4">
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-bark/60"><Snowflake size={13} className="text-moss" /> Slowest month</p>
-              <p className="mt-1 font-semibold">{worst?.month} <span className="text-xs font-normal text-bark/60">({Math.round((worst?.index - 1) * 100)}%)</span></p>
+              <p className="mt-1 font-semibold">
+                {hasHistory && worst?.month ? (
+                  <>
+                    {worst.month}{' '}
+                    <span className="text-xs font-normal text-bark/60">
+                      ({Math.round((worst.index - 1) * 100)}%)
+                    </span>
+                  </>
+                ) : (
+                  '—'
+                )}
+              </p>
             </div>
             <div className="rounded-2xl bg-sand/60 p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-bark/60">Strongest quarter</p>
-              <p className="mt-1 font-semibold">{peak.bestQuarter?.name}</p>
+              <p className="mt-1 font-semibold">{hasHistory ? peak.bestQuarter?.name : '—'}</p>
             </div>
             <div className="rounded-2xl bg-sand/60 p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-bark/60">Best weekday</p>
-              <p className="mt-1 font-semibold">{peak.bestWeekday}</p>
+              <p className="mt-1 font-semibold">{hasHistory ? peak.bestWeekday : '—'}</p>
             </div>
           </div>
         </div>
@@ -102,9 +114,9 @@ function PeakMonths({ seasonality, peak, yoy }) {
       <div className="mt-5 grid gap-3 md:grid-cols-4">
         {peak.quarters.map((q, i) => (
           <motion.div key={q.name} variants={item} className="rounded-xl border border-walnut/10 p-3">
-            <div className="flex items-center justify-between text-xs"><span className="font-semibold">{q.name}</span><span className="text-bark/60">{q.index.toFixed(2)}×</span></div>
+            <div className="flex items-center justify-between text-xs"><span className="font-semibold">{q.name}</span><span className="text-bark/60">{Number.isFinite(q.index) ? `${q.index.toFixed(2)}×` : '—'}</span></div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sand">
-              <motion.div className="h-full rounded-full" style={{ background: q.name === peak.bestQuarter?.name ? C.oak : C.honey }} initial={{ width: 0 }} animate={{ width: `${Math.min(q.index / 1.6, 1) * 100}%` }} transition={{ duration: 1, delay: 0.2 + i * 0.1 }} />
+              <motion.div className="h-full rounded-full" style={{ background: q.name === peak.bestQuarter?.name ? C.oak : C.honey }} initial={{ width: 0 }} animate={{ width: `${Number.isFinite(q.index) ? Math.min(q.index / 1.6, 1) * 100 : 0}%` }} transition={{ duration: 1, delay: 0.2 + i * 0.1 }} />
             </div>
           </motion.div>
         ))}
@@ -122,7 +134,7 @@ export default function RevenueTab({ data }) {
   return (
     <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Revenue" metric={s.revenue} format={fmt.money} icon={DollarSign} hint="Total of delivered, shipped & processing orders (excludes cancelled and refunded)." />
+        <Kpi label="Revenue" metric={s.revenue} format={fmt.money} icon={IndianRupee} hint="Total of delivered, shipped & processing orders (excludes cancelled and refunded)." />
         <Kpi label="Orders" metric={s.orders} icon={ShoppingBag} accent="bg-moss" />
         <Kpi label="Avg order value" metric={s.aov} format={fmt.money} icon={Receipt} accent="bg-bark" hint="Revenue ÷ orders." />
         <Kpi label="Items sold" metric={s.itemsSold} icon={Package} accent="bg-honey" />

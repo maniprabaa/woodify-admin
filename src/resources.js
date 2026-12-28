@@ -1,6 +1,5 @@
 import { Armchair, FolderTree, Hammer, MessageSquareQuote, ShoppingBag, Users } from 'lucide-react';
-
-const money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0);
+import { money } from './lib/api';
 const date = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 
 /**

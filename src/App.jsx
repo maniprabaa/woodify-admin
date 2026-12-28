@@ -15,6 +15,9 @@ import SeoManagement from './pages/SeoManagement';
 import SiteSeoSettings from './pages/SiteSeoSettings';
 import SeoHealth from './pages/SeoHealth';
 import ProductEditor from './pages/ProductEditor';
+import DiscountCampaigns from './pages/DiscountCampaigns';
+import DiscountCampaignEditor from './pages/DiscountCampaignEditor';
+import InteractiveElements from './pages/InteractiveElements';
 import { resources } from './resources';
 
 function Protected({ children }) {
@@ -54,6 +57,9 @@ export default function App() {
                   <Route path="seo" element={<Page><SeoManagement /></Page>} />
                   <Route path="seo-site" element={<Page><SiteSeoSettings /></Page>} />
                   <Route path="seo-health" element={<Page><SeoHealth /></Page>} />
+                  <Route path="discount-campaigns" element={<Page><DiscountCampaigns /></Page>} />
+                  <Route path="discount-campaigns/:id" element={<DiscountCampaignEditor />} />
+                  <Route path="interactive-elements" element={<InteractiveElements />} />
                   <Route path="products/new" element={<Page><ProductEditor /></Page>} />
                   <Route path="products/:id" element={<Page><ProductEditor /></Page>} />
                   {Object.entries(resources).map(([key, cfg]) => (
