@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ImagePlus, Loader2, Plus, Upload, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, money } from '../lib/api';
 import Img from './Img';
 import { getSiteUrl } from '../lib/site';
+import { normalizeImageUrl } from '../lib/imageUrl';
 
 function blank(fields) {
   return Object.fromEntries(
@@ -50,17 +51,44 @@ function RefSelect({ field, value, onChange }) {
   );
 }
 
-export function ImageInput({ multiple, value, onChange }) {
+export const ImageInput = forwardRef(function ImageInput({ multiple, value, onChange }, ref) {
   const fileRef = useRef(null);
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const list = multiple ? value || [] : value ? [value] : [];
+  const pending = normalizeImageUrl(url);
+  const urlRef = useRef(url);
+  const listRef = useRef(list);
+  const valueRef = useRef(value);
 
-  const add = (u) => {
-    if (!u) return;
-    onChange(multiple ? [...list, u] : u);
+  useEffect(() => {
+    listRef.current = multiple ? value || [] : value ? [value] : [];
+    valueRef.current = value;
+  }, [value, multiple]);
+
+  const commit = (raw, { silent = false } = {}) => {
+    const currentList = listRef.current;
+    const nextUrl = normalizeImageUrl(raw);
+    if (!nextUrl) {
+      if (!silent && String(raw || '').trim()) toast.error('Paste a direct image address, such as https://example.com/photo.jpg');
+      return multiple ? currentList : valueRef.current || '';
+    }
+    const next = multiple ? (currentList.includes(nextUrl) ? currentList : [...currentList, nextUrl]) : nextUrl;
+    listRef.current = multiple ? next : [next];
+    valueRef.current = multiple ? valueRef.current : next;
+    onChange(next);
+    urlRef.current = '';
     setUrl('');
+    return next;
   };
+
+  useImperativeHandle(ref, () => ({
+    flush() {
+      if (!String(urlRef.current || '').trim()) return multiple ? listRef.current : valueRef.current || '';
+      return commit(urlRef.current, { silent: true });
+    },
+  }));
+
   const removeAt = (i) => onChange(multiple ? list.filter((_, k) => k !== i) : '');
 
   async function upload(e) {
@@ -68,8 +96,8 @@ export function ImageInput({ multiple, value, onChange }) {
     if (!file) return;
     setBusy(true);
     try {
-      const { url } = await api.upload(file);
-      add(url);
+      const uploaded = await api.upload(file);
+      commit(uploaded.url);
       toast.success('Image uploaded');
     } catch (err) {
       toast.error(err.message);
@@ -92,6 +120,11 @@ export function ImageInput({ multiple, value, onChange }) {
             </motion.div>
           ))}
         </AnimatePresence>
+        {pending && !list.includes(pending) ? (
+          <div className="relative">
+            <Img src={pending} className="h-20 w-20 rounded-xl object-cover ring-1 ring-oak/40" />
+          </div>
+        ) : null}
         {(multiple || !list.length) && (
           <button type="button" onClick={() => fileRef.current?.click()} className="grid h-20 w-20 place-items-center rounded-xl border-2 border-dashed border-walnut/20 text-bark/50 transition hover:border-oak hover:text-oak">
             {busy ? <Loader2 className="animate-spin" size={20} /> : <ImagePlus size={20} />}
@@ -100,13 +133,35 @@ export function ImageInput({ multiple, value, onChange }) {
       </div>
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={upload} />
       <div className="mt-3 flex gap-2">
-        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="…or paste an image URL" className="input"
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(url.trim()); } }} />
-        <button type="button" onClick={() => add(url.trim())} className="btn-ghost"><Upload size={14} /> Add</button>
+        <input
+          value={url}
+          onChange={(e) => {
+            urlRef.current = e.target.value;
+            setUrl(e.target.value);
+          }}
+          placeholder="Paste an image address, then click Add"
+          className="input"
+          onPaste={(e) => {
+            const text = e.clipboardData?.getData('text') || '';
+            if (!normalizeImageUrl(text)) return;
+            e.preventDefault();
+            commit(text);
+          }}
+          onBlur={() => {
+            if (url.trim()) commit(url);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commit(url);
+            }
+          }}
+        />
+        <button type="button" onClick={() => commit(url)} className="btn-ghost"><Upload size={14} /> Add</button>
       </div>
     </div>
   );
-}
+});
 
 export function TagsInput({ value = [], onChange }) {
   const [t, setT] = useState('');

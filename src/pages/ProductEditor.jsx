@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Loader2, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -147,7 +147,7 @@ function CheckCard({ label, hint, checked, onChange }) {
 }
 
 function LivePreview({ values, categoryName, slug }) {
-  const img = (Array.isArray(values.images) && values.images[0]) || values.primaryImage;
+  const img = values.primaryImage || (Array.isArray(values.images) && values.images[0]) || '';
   const availability = values.availability || 'MADE_TO_ORDER';
   const availLabel = AVAILABILITY.find((a) => a.value === availability)?.label || availability;
   const showPrice = values.displayPrice && Number(values.price) > 0;
@@ -224,6 +224,8 @@ export default function ProductEditor() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const galleryRef = useRef(null);
+  const primaryRef = useRef(null);
 
   useEffect(() => {
     api
@@ -272,7 +274,9 @@ export default function ProductEditor() {
     }
     setSaving(true);
     try {
-      const payload = toPayload(values);
+      const images = galleryRef.current?.flush?.() ?? values.images;
+      const primaryImage = primaryRef.current?.flush?.() ?? values.primaryImage;
+      const payload = toPayload({ ...values, images, primaryImage });
       const saved = isNew ? await api.post('/products', payload) : await api.put(`/products/${id}`, payload);
       toast.success(isNew ? 'Product created' : 'Product updated');
       if (isNew) navigate(`/products/${saved._id}`, { replace: true });
@@ -445,13 +449,13 @@ export default function ProductEditor() {
             </div>
           </Section>
 
-          <Section id="images" title="Images" hint="The first gallery image is the cover unless you set a primary image.">
+          <Section id="images" title="Images" hint="Paste an image address to add it. The first gallery image is the cover unless you set a primary image.">
             <div className="space-y-6">
               <Field label="Gallery">
-                <ImageInput multiple value={values.images} onChange={(v) => set('images', v)} />
+                <ImageInput ref={galleryRef} multiple value={values.images} onChange={(v) => set('images', v)} />
               </Field>
               <Field label="Primary image" hint="Optional. Overrides the first gallery image as the cover.">
-                <ImageInput value={values.primaryImage} onChange={(v) => set('primaryImage', v)} />
+                <ImageInput ref={primaryRef} value={values.primaryImage} onChange={(v) => set('primaryImage', v)} />
               </Field>
             </div>
           </Section>
