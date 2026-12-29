@@ -20,6 +20,13 @@ const emptyLocal = {
   combinedExperienceNote: '',
 };
 
+const emptyHomepage = {
+  seoTitleEn: '',
+  seoDescriptionEn: '',
+  seoTitleTa: '',
+  seoDescriptionTa: '',
+};
+
 const emptyService = {
   seoTitleEn: '',
   seoDescriptionEn: '',
@@ -98,6 +105,7 @@ export default function SiteSeoSettings() {
     local: emptyLocal,
     customOrders: emptyService,
     bulkOrders: emptyService,
+    homepage: emptyHomepage,
     searchEngines: emptySearchEngines,
     googleHtml: '',
     googleDns: '',
@@ -128,6 +136,7 @@ export default function SiteSeoSettings() {
           local: { ...emptyLocal, ...(data.local || {}) },
           customOrders: { ...emptyService, ...(data.customOrders || {}) },
           bulkOrders: { ...emptyService, ...(data.bulkOrders || {}) },
+          homepage: { ...emptyHomepage, ...(data.homepage || {}) },
           searchEngines: se,
           googleHtml: se.google?.htmlVerification || '',
           googleDns: se.google?.dnsTxtToken || '',
@@ -171,6 +180,7 @@ export default function SiteSeoSettings() {
         },
         customOrders: form.customOrders,
         bulkOrders: form.bulkOrders,
+        homepage: form.homepage,
         localLandingPagesEnabled: false,
         localLandingSlugs: [],
         searchEngines: {
@@ -199,6 +209,7 @@ export default function SiteSeoSettings() {
         local: { ...emptyLocal, ...(saved.local || {}) },
         customOrders: { ...emptyService, ...(saved.customOrders || {}) },
         bulkOrders: { ...emptyService, ...(saved.bulkOrders || {}) },
+        homepage: { ...emptyHomepage, ...(saved.homepage || {}) },
         searchEngines: se,
         googleHtml: se.google?.htmlVerification || '',
         googleDns: se.google?.dnsTxtToken || '',
@@ -341,6 +352,31 @@ export default function SiteSeoSettings() {
         <Field label="Combined experience note">
           <input className="input" value={form.local.combinedExperienceNote} onChange={(e) => patch('local.combinedExperienceNote', e.target.value)} />
         </Field>
+      </section>
+
+      <section className="card space-y-4 p-6">
+        <h3 className="font-serif text-xl">Homepage SEO</h3>
+        <p className="text-sm text-bark/60">These fields control the homepage title and meta description. Leave blank to use the storefront defaults.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="SEO title (EN)">
+            <input className="input" value={form.homepage.seoTitleEn} onChange={(e) => patch('homepage.seoTitleEn', e.target.value)} />
+          </Field>
+          <Field label="SEO title (TA)">
+            <input className="input" value={form.homepage.seoTitleTa} onChange={(e) => patch('homepage.seoTitleTa', e.target.value)} />
+          </Field>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="Meta description (EN)">
+            <textarea className="input min-h-20" value={form.homepage.seoDescriptionEn} onChange={(e) => patch('homepage.seoDescriptionEn', e.target.value)} />
+          </Field>
+          <Field label="Meta description (TA)">
+            <textarea className="input min-h-20" value={form.homepage.seoDescriptionTa} onChange={(e) => patch('homepage.seoDescriptionTa', e.target.value)} />
+          </Field>
+        </div>
+        <div className="rounded-2xl border border-bark/10 bg-sand/40 p-4 text-sm">
+          <p className="font-medium text-walnut">{form.homepage.seoTitleEn || 'Handmade Wooden Products & Wood Crafts'} · Woodify</p>
+          <p className="mt-1 text-bark/70">{form.homepage.seoDescriptionEn || 'Homepage meta description preview'}</p>
+        </div>
       </section>
 
       {[

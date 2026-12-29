@@ -1,4 +1,4 @@
-import { Armchair, FolderTree, Hammer, MessageSquareQuote, ShoppingBag, Users } from 'lucide-react';
+import { Armchair, BookOpen, FolderTree, Hammer, MessageSquareQuote, ShoppingBag, Users } from 'lucide-react';
 import { money } from './lib/api';
 const date = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 
@@ -172,6 +172,39 @@ export const resources = {
       { key: 'rating', label: 'Rating', type: 'select', options: [5, 4, 3, 2, 1] },
       { key: 'avatar', label: 'Avatar', type: 'image' },
       { key: 'active', label: 'Visible on website', type: 'checkbox', default: true },
+    ],
+  },
+  blog: {
+    title: 'Blog',
+    singular: 'Article',
+    icon: BookOpen,
+    endpoint: '/blog',
+    listQuery: '?limit=200',
+    nameKey: 'title',
+    columns: [
+      { key: 'title', label: 'Title' },
+      { key: 'slug', label: 'Slug' },
+      { key: 'locale', label: 'Locale', type: 'badge' },
+      { key: 'status', label: 'Status', type: 'badge' },
+      { key: 'category', label: 'Category' },
+    ],
+    fields: [
+      { key: 'title', label: 'Title', required: true, span: 2 },
+      { key: 'slug', label: 'URL slug' },
+      { key: 'locale', label: 'Language', type: 'select', options: ['en', 'ta'], default: 'en' },
+      { key: 'status', label: 'Status', type: 'select', options: ['draft', 'published'], default: 'draft' },
+      { key: 'category', label: 'Category', default: 'Guides' },
+      { key: 'author', label: 'Author', default: 'Woodify' },
+      { key: 'excerpt', label: 'Excerpt', type: 'textarea', span: 2 },
+      { key: 'content', label: 'Content', type: 'textarea', span: 2 },
+      { key: 'featuredImage', label: 'Featured image', type: 'image', span: 2 },
+      { key: 'imageAlt', label: 'Image alt text' },
+      { key: 'seoTitle', label: 'Meta title' },
+      { key: 'seoDescription', label: 'Meta description', type: 'textarea', span: 2 },
+      { key: 'focusKeyword', label: 'Focus keyword' },
+      { key: 'canonicalUrl', label: 'Canonical URL' },
+      { key: 'robotsIndex', label: 'Allow indexing', type: 'checkbox', default: true },
+      { key: 'includeInSitemap', label: 'Include in sitemap', type: 'checkbox', default: true },
     ],
   },
 };

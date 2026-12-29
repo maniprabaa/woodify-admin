@@ -247,6 +247,14 @@ export default function SeoHealth() {
           tone="bg-red-800"
         />
         <Card label="Last successful scan" value={formatWhen(overview?.lastSuccessfulScanAt)} icon={Activity} hint={overview?.scanOrigin || ''} />
+        <Card label="Missing SEO titles" value={overview?.missingTitles == null ? 'Not checked' : overview.missingTitles} icon={AlertTriangle} tone="bg-amber-700" />
+        <Card label="Missing meta descriptions" value={overview?.missingDescriptions == null ? 'Not checked' : overview.missingDescriptions} icon={AlertTriangle} tone="bg-amber-700" />
+        <Card label="Duplicate titles" value={overview?.duplicateTitles == null ? 'Not checked' : overview.duplicateTitles} icon={AlertTriangle} tone="bg-amber-700" />
+        <Card label="Duplicate descriptions" value={overview?.duplicateDescriptions == null ? 'Not checked' : overview.duplicateDescriptions} icon={AlertTriangle} tone="bg-amber-700" />
+        <Card label="Missing H1 headings" value={overview?.missingH1 == null ? 'Not checked' : overview.missingH1} icon={AlertTriangle} tone="bg-amber-700" />
+        <Card label="Missing image alt text" value={overview?.missingImageAlt == null ? 'Not checked' : overview.missingImageAlt} icon={AlertTriangle} tone="bg-amber-700" />
+        <Card label="Pages excluded from indexing" value={overview?.excludedPages == null ? 'Not checked' : overview.excludedPages} icon={ShieldAlert} tone="bg-bark" />
+        <Card label="Sitemap errors" value={overview?.sitemapErrors == null ? 'Not checked' : overview.sitemapErrors} icon={Map} tone="bg-red-800" />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -386,6 +394,7 @@ export default function SeoHealth() {
                 <option value="structured_data">Structured data</option>
                 <option value="links">Links</option>
                 <option value="performance">Performance</option>
+                <option value="onpage">On-page</option>
                 <option value="config">Config</option>
               </select>
               <input
