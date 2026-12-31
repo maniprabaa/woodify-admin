@@ -274,8 +274,8 @@ export default function ProductEditor() {
     }
     setSaving(true);
     try {
-      const images = galleryRef.current?.flush?.() ?? values.images;
-      const primaryImage = primaryRef.current?.flush?.() ?? values.primaryImage;
+      const images = (await galleryRef.current?.flush?.()) ?? values.images;
+      const primaryImage = (await primaryRef.current?.flush?.()) ?? values.primaryImage;
       const payload = toPayload({ ...values, images, primaryImage });
       const saved = isNew ? await api.post('/products', payload) : await api.put(`/products/${id}`, payload);
       toast.success(isNew ? 'Product created' : 'Product updated');

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { api, money } from '../lib/api';
 import Img from './Img';
 import { getSiteUrl } from '../lib/site';
-import { normalizeImageUrl } from '../lib/imageUrl';
+import { isGoogleImageUrl, isRemoteImageUrl, normalizeImageUrl } from '../lib/imageUrl';
 
 function blank(fields) {
   return Object.fromEntries(
@@ -66,12 +66,26 @@ export const ImageInput = forwardRef(function ImageInput({ multiple, value, onCh
     valueRef.current = value;
   }, [value, multiple]);
 
-  const commit = (raw, { silent = false } = {}) => {
+  const commit = async (raw, { silent = false } = {}) => {
     const currentList = listRef.current;
-    const nextUrl = normalizeImageUrl(raw);
+    let nextUrl = normalizeImageUrl(raw);
     if (!nextUrl) {
       if (!silent && String(raw || '').trim()) toast.error('Paste a direct image address, such as https://example.com/photo.jpg');
       return multiple ? currentList : valueRef.current || '';
+    }
+    if (isRemoteImageUrl(nextUrl) && !/\/uploads\//.test(nextUrl)) {
+      setBusy(true);
+      try {
+        const imported = await api.importImage(nextUrl);
+        if (imported?.url) nextUrl = imported.url;
+      } catch (err) {
+        if (isGoogleImageUrl(nextUrl)) {
+          if (!silent) toast.error(err.message || 'Could not import that Google image link');
+          return multiple ? currentList : valueRef.current || '';
+        }
+      } finally {
+        setBusy(false);
+      }
     }
     const next = multiple ? (currentList.includes(nextUrl) ? currentList : [...currentList, nextUrl]) : nextUrl;
     listRef.current = multiple ? next : [next];
@@ -83,7 +97,7 @@ export const ImageInput = forwardRef(function ImageInput({ multiple, value, onCh
   };
 
   useImperativeHandle(ref, () => ({
-    flush() {
+    async flush() {
       if (!String(urlRef.current || '').trim()) return multiple ? listRef.current : valueRef.current || '';
       return commit(urlRef.current, { silent: true });
     },

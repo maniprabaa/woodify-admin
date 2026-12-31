@@ -149,9 +149,9 @@ export default function Dashboard() {
         <ul className="divide-y divide-walnut/5">
           {recentInquiries.map((q, i) => (
             <motion.li key={q._id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 + i * 0.07 }} className="flex items-center gap-4 py-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sand font-semibold">{q.name[0]}</span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sand font-semibold">{(q.customerName || q.name || '?')[0]}</span>
               <div className="min-w-0 flex-1">
-                <p className="font-medium">{q.name} <span className="font-normal text-bark/50">· {q.subject}</span></p>
+                <p className="font-medium">{q.customerName || q.name} <span className="font-normal text-bark/50">· {q.inquiryNumber || q.subject}</span></p>
                 <p className="truncate text-sm text-bark/60">{q.message}</p>
               </div>
               <StatusPill status={q.status} />
@@ -164,7 +164,33 @@ export default function Dashboard() {
   );
 }
 
+const STATUS_LABELS = {
+  new: 'New',
+  contacted: 'Contacted',
+  in_discussion: 'In Discussion',
+  'in-progress': 'In Discussion',
+  awaiting_customer: 'Awaiting Customer',
+  follow_up_required: 'Follow-up Required',
+  qualified: 'Qualified',
+  not_interested: 'Not Interested',
+  closed: 'Closed',
+};
+
 export function StatusPill({ status }) {
-  const map = { new: 'bg-oak/15 text-oak', 'in-progress': 'bg-honey/30 text-bark', closed: 'bg-moss/15 text-moss' };
-  return <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${map[status]}`}>{status.replace('-', ' ')}</span>;
+  const key = status === 'in-progress' ? 'in_discussion' : status;
+  const map = {
+    new: 'bg-oak/15 text-oak',
+    contacted: 'bg-honey/30 text-bark',
+    in_discussion: 'bg-honey/30 text-bark',
+    awaiting_customer: 'bg-sand text-bark',
+    follow_up_required: 'bg-oak/20 text-walnut',
+    qualified: 'bg-moss/15 text-moss',
+    not_interested: 'bg-walnut/10 text-bark',
+    closed: 'bg-moss/15 text-moss',
+  };
+  return (
+    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${map[key] || 'bg-sand text-bark'}`}>
+      {STATUS_LABELS[status] || String(status || '').replace(/[_-]/g, ' ')}
+    </span>
+  );
 }

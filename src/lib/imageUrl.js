@@ -57,3 +57,22 @@ export function normalizeImageUrl(input) {
     return '';
   }
 }
+
+export function isRemoteImageUrl(input) {
+  try {
+    const url = new URL(normalizeImageUrl(input) || String(input || '').trim());
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function isGoogleImageUrl(input) {
+  try {
+    const url = new URL(normalizeImageUrl(input) || String(input || '').trim());
+    const host = url.hostname.toLowerCase();
+    return /(^|\.)google\.com$/.test(host) || /(^|\.)googleusercontent\.com$/.test(host) || /(^|\.)ggpht\.com$/.test(host) || host === 'photos.app.goo.gl';
+  } catch {
+    return false;
+  }
+}
