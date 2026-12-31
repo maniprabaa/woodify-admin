@@ -241,7 +241,7 @@ export default function SiteSeoSettings() {
           indexNow: { ...prev.searchEngines.indexNow, ...(data.searchEngines || {}), keyMasked: data.keyMasked },
         },
       }));
-      toast.success('IndexNow key generated — copy the one-time key below');
+      toast.success('IndexNow key is hosted as the public verification file');
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -521,7 +521,11 @@ export default function SiteSeoSettings() {
             <input className="input font-mono text-sm" value={se.indexNow?.keyMasked || '—'} readOnly />
           </Field>
           <Field label="Verification file URL">
-            <input className="input font-mono text-xs" value={se.indexNow?.keyFileUrl || 'Generate a key first'} readOnly />
+            <input
+              className="input font-mono text-xs"
+              value={se.indexNow?.keyFileUrl || `${PRODUCTION_URL}/8c754c6e399c414097ec8321e7f7a45f.txt`}
+              readOnly
+            />
           </Field>
         </div>
         {keyOnce ? (
@@ -533,9 +537,13 @@ export default function SiteSeoSettings() {
         {canEdit ? (
           <button type="button" className="btn-secondary" disabled={generatingKey} onClick={generateKey}>
             {generatingKey ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
-            Generate IndexNow key
+            Use hosted IndexNow key
           </button>
         ) : null}
+        <p className="text-xs text-bark/55">
+          Host the matching file in woodify-frontend/public so search engines can fetch {PRODUCTION_URL}/{'{key}'}.txt.
+          The current hosted file is 8c754c6e399c414097ec8321e7f7a45f.txt.
+        </p>
         <div className="grid gap-2 text-sm text-bark/65 sm:grid-cols-2">
           <p>Last attempt: {formatWhen(se.indexNow?.lastAttemptAt)}</p>
           <p>Last success: {formatWhen(se.indexNow?.lastSuccessAt)}</p>
