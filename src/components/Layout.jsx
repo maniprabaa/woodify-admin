@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LayoutDashboard, Inbox, LogOut, Menu, TreePine, ExternalLink, ChevronsLeft, LineChart, PanelTop, Package, MenuSquare, Info, SearchCheck, MapPinned, HeartPulse, Megaphone, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Inbox, LogOut, Menu, TreePine, ExternalLink, ChevronsLeft, LineChart, PanelTop, Package, MenuSquare, Info, SearchCheck, MapPinned, HeartPulse, Megaphone, Sparkles, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { resources } from '../resources';
 import { getSiteUrl } from '../lib/site';
@@ -20,6 +20,7 @@ const nav = [
   { to: '/interactive-elements', label: 'Interactive Elements', icon: Sparkles },
   ...Object.entries(resources).map(([k, r]) => ({ to: `/${k}`, label: r.title, icon: r.icon })),
   { to: '/inquiries', label: 'Inquiries', icon: Inbox },
+  { to: '/quotations', label: 'Quotations', icon: FileText },
 ];
 
 export default function Layout({ children }) {
@@ -34,7 +35,9 @@ export default function Layout({ children }) {
         ? 'Edit product'
         : pathname.startsWith('/discount-campaigns')
           ? 'Discount Campaigns'
-          : pathname.startsWith('/interactive-elements')
+          : pathname.startsWith('/quotations/')
+            ? 'Quotation'
+            : pathname.startsWith('/interactive-elements')
             ? 'Interactive Elements'
             : nav.find((n) => (n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)))?.label || 'Admin';
 

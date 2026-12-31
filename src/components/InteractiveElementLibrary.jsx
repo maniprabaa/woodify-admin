@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ImagePlus, Link2, Loader2 } from 'lucide-react';
+import { ImagePlus, Link2, Loader2, Trash2 } from 'lucide-react';
 import Img from './Img';
 import { resolveAssetUrl } from '../lib/assets';
 
@@ -9,6 +9,7 @@ export default function InteractiveElementLibrary({
   onSelect,
   onUpload,
   onAddUrl,
+  onDelete,
   uploading = false,
 }) {
   const [assetUrl, setAssetUrl] = useState('');
@@ -56,18 +57,29 @@ export default function InteractiveElementLibrary({
         {elements.map((el) => {
           const active = String(el.id) === String(selectedId);
           return (
-            <button
+            <div
               key={el.id}
-              type="button"
-              onClick={() => onSelect?.(el)}
-              className={`rounded-2xl border p-3 text-left transition ${active ? 'border-oak bg-honey/20' : 'border-walnut/10 bg-white hover:border-oak/40'}`}
+              className={`relative rounded-2xl border p-3 text-left transition ${active ? 'border-oak bg-honey/20' : 'border-walnut/10 bg-white hover:border-oak/40'}`}
             >
-              <div className="grid h-20 place-items-center rounded-xl bg-cream">
-                <Img src={resolveAssetUrl(el.assetUrl)} alt="" className="max-h-16 max-w-full object-contain" />
-              </div>
-              <p className="mt-2 truncate text-sm font-medium">{el.name}</p>
-              <p className="text-[11px] uppercase tracking-wider text-bark/50">{el.isSystem ? 'Library' : 'Custom'} · {el.assetType}</p>
-            </button>
+              <button type="button" onClick={() => onSelect?.(el)} className="w-full text-left">
+                <div className="grid h-20 place-items-center rounded-xl bg-cream">
+                  <Img src={resolveAssetUrl(el.assetUrl)} alt="" className="max-h-16 max-w-full object-contain" />
+                </div>
+                <p className="mt-2 truncate text-sm font-medium">{el.name}</p>
+                <p className="text-[11px] uppercase tracking-wider text-bark/50">{el.isSystem ? 'Library' : 'Custom'} · {el.assetType}</p>
+              </button>
+              {!el.isSystem ? (
+                <button
+                  type="button"
+                  title={`Delete ${el.name}`}
+                  aria-label={`Delete ${el.name}`}
+                  onClick={() => onDelete?.(el)}
+                  className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-red-700 shadow-sm hover:bg-red-50"
+                >
+                  <Trash2 size={14} />
+                </button>
+              ) : null}
+            </div>
           );
         })}
       </div>

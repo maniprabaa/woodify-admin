@@ -34,7 +34,7 @@ export function normalizeImageUrl(input) {
 
   try {
     const url = new URL(value);
-    if (url.protocol === 'http:') url.protocol = 'https:';
+    if (url.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/i.test(url.hostname)) url.protocol = 'https:';
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
 
     if (/(^|\.)drive\.google\.com$/i.test(url.hostname) || /(^|\.)docs\.google\.com$/i.test(url.hostname)) {

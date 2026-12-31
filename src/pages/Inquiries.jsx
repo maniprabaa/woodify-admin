@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Mail, Phone, Trash2, Inbox as InboxIcon, Search, Paperclip } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -68,7 +68,9 @@ function fmtDay(value) {
 }
 
 export default function Inquiries() {
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const [quotations, setQuotations] = useState([]);
   const [items, setItems] = useState([]);
   const [summary, setSummary] = useState(null);
   const [admins, setAdmins] = useState([]);
@@ -138,6 +140,7 @@ export default function Inquiries() {
       const doc = await api.get(`/inquiries/${id}`);
       setSelected(doc);
       setFollowUpDate(doc.followUpDate ? String(doc.followUpDate).slice(0, 10) : '');
+      api.get(`/quotations?enquiryId=${doc._id}&limit=20`).then((data) => setQuotations(data.items || [])).catch(() => setQuotations([]));
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -530,10 +533,36 @@ export default function Inquiries() {
                   </div>
                 </div>
 
-                <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-walnut/10 pt-5">
-                  <button onClick={() => setDeleting(selected)} className="btn ml-auto text-red-600 hover:bg-red-50">
-                    <Trash2 size={16} /> Delete
-                  </button>
+                <div className="mt-8 space-y-3 border-t border-walnut/10 pt-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      className="btn-primary"
+                      disabled={busy}
+                      onClick={() => run(async () => {
+                        const created = await api.post('/quotations', { enquiryId: selected._id });
+                        navigate(`/quotations/${created._id}`);
+                        return selected;
+                      }, 'Quotation created')}
+                    >
+                      Create Quotation
+                    </button>
+                    <button onClick={() => setDeleting(selected)} className="btn ml-auto text-red-600 hover:bg-red-50">
+                      <Trash2 size={16} /> Delete
+                    </button>
+                  </div>
+                  {quotations.length ? (
+                    <ul className="space-y-2">
+                      {quotations.map((q) => (
+                        <li key={q._id}>
+                          <button className="text-sm text-oak hover:underline" onClick={() => navigate(`/quotations/${q._id}`)}>
+                            {q.quotationNumber} · {q.status} · v{q.currentVersion}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-bark/50">No quotations yet for this enquiry.</p>
+                  )}
                 </div>
               </>
             )}

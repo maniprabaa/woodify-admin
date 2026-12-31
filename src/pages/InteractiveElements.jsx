@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Save, Send } from 'lucide-react';
+import { Loader2, Save, Send, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { detectAssetType, nameFromAssetUrl, normalizeAssetUrl } from '../lib/assets';
 import InteractiveElementLibrary from '../components/InteractiveElementLibrary';
 import ElementPreviewEditor from '../components/ElementPreviewEditor';
 import CmsLivePreview, { DeviceToggle, PanelToggle } from '../components/CmsLivePreview';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { previewUrl } from '../lib/site';
 
 const TABS = [
@@ -61,6 +62,8 @@ export default function InteractiveElements() {
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const draft = widget?.draft || emptyDraft();
 
@@ -180,6 +183,21 @@ export default function InteractiveElements() {
     }
   }
 
+  async function confirmDelete() {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    try {
+      await api.del(`/interactive-widgets/elements/${pendingDelete.id}`);
+      toast.success('Element deleted');
+      setPendingDelete(null);
+      await load();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   async function saveElement() {
     if (!selected) return;
     try {
@@ -262,6 +280,7 @@ export default function InteractiveElements() {
               onSelect={selectElement}
               onUpload={uploadElement}
               onAddUrl={addElementFromUrl}
+              onDelete={setPendingDelete}
               uploading={uploading}
             />
 
@@ -341,7 +360,14 @@ export default function InteractiveElements() {
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={selected.mobileVisible !== false} onChange={(e) => setSelected({ ...selected, mobileVisible: e.target.checked })} /> Mobile visibility</label>
                 <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={Boolean(selected.showCampaignLabel)} onChange={(e) => setSelected({ ...selected, showCampaignLabel: e.target.checked })} /> Overlay campaign label</label>
                 <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={Boolean(selected.showDiscountBadge)} onChange={(e) => setSelected({ ...selected, showDiscountBadge: e.target.checked })} /> Show discount percentage</label>
-                <button type="button" onClick={saveElement} className="btn-ghost sm:col-span-2">Save element</button>
+                <div className="flex flex-wrap gap-2 sm:col-span-2">
+                  <button type="button" onClick={saveElement} className="btn-ghost">Save element</button>
+                  {!selected.isSystem ? (
+                    <button type="button" onClick={() => setPendingDelete(selected)} className="btn-ghost text-red-700">
+                      <Trash2 size={16} /> Delete element
+                    </button>
+                  ) : null}
+                </div>
               </div>
             )}
 
@@ -470,6 +496,13 @@ export default function InteractiveElements() {
           />
         )}
       </div>
+      <ConfirmDialog
+        open={!!pendingDelete}
+        title="Delete element?"
+        text={`“${pendingDelete?.name || 'This element'}” will be removed from the library. If it is currently used by the hanging widget, the widget will switch to a library element.`}
+        onCancel={() => !deleting && setPendingDelete(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

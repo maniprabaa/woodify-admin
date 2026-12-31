@@ -5,6 +5,8 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Inquiries from './pages/Inquiries';
+import Quotations from './pages/Quotations';
+import QuotationEditor from './pages/QuotationEditor';
 import Analytics from './pages/Analytics';
 import ResourcePage from './components/ResourcePage';
 import HomepageSettings from './pages/HomepageSettings';
@@ -66,6 +68,8 @@ export default function App() {
                     <Route key={key} path={key} element={<Page><ResourcePage config={cfg} /></Page>} />
                   ))}
                   <Route path="inquiries" element={<Page><Inquiries /></Page>} />
+                  <Route path="quotations" element={<Page><Quotations /></Page>} />
+                  <Route path="quotations/:id" element={<Page><QuotationEditor /></Page>} />
                   <Route path="analytics" element={<Analytics />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
